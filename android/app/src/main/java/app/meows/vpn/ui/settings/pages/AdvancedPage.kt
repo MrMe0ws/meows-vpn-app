@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.meows.vpn.MeowsViewModel
@@ -51,6 +52,9 @@ fun AdvancedPage(vm: MeowsViewModel, onBack: () -> Unit, openBypass: () -> Unit,
         }
         SettingsGroup(title = tr("Диагностика"), footer = tr("Если что-то не работает, скопируйте логи и отправьте в поддержку. Ссылка подписки в логи не попадает.")) {
             ValueRow(Icons.Rounded.Terminal, tr("Логи"), summary = tr("События VPN, ядра и подписки"), onClick = openLogs)
+            SwitchRow(Icons.Rounded.Visibility, tr("Журнал трафика"), vm.flag(XKStore.P_TRAFFIC, true), tr("Показывает, куда ходят приложения. Немного нагружает телефон — выключите, если не нужен."), busy = vm.isApplying(XKStore.P_TRAFFIC)) {
+                vm.setFlag(XKStore.P_TRAFFIC, it, reconnect = true)
+            }
         }
     }
 }

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import app.meows.desktop.log.Route
 import app.meows.desktop.log.TrafficLine
 
-/** Соединения: время · протокол · куда · путь (напрямую / через VPN / заблокировано). */
+/** Соединения: время · протокол · куда (домен; «≈» — имя из обратного DNS) · IP мелко · путь (напрямую / через VPN / заблокировано). */
 @Composable
 fun TrafficList(lines: List<TrafficLine>) {
     val list = rememberLazyListState()
@@ -39,7 +39,9 @@ fun TrafficList(lines: List<TrafficLine>) {
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(app.meows.desktop.log.AppLog.time(l.time), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(l.proto, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(34.dp))
-                Text(l.dest, Modifier.weight(1f), fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val dim = MaterialTheme.colorScheme.onSurfaceVariant
+                Text((if (l.approx) "≈ " else "") + l.dest, Modifier.weight(1f), fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (l.approx) dim else Color.Unspecified)
+                if (l.hasName) Text(l.ip, Modifier.width(140.dp), fontFamily = FontFamily.Monospace, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = dim)
                 RouteChip(l.route)
             }
         }

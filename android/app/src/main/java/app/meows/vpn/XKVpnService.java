@@ -197,7 +197,7 @@ public class XKVpnService extends VpnService {
                 java.util.List<XKStore.Server> sl = st.servers();
                 int si = st.index();
                 app.meows.vpn.log.AppLog.add("VPN", "Сервер: " + (si >= 0 && si < sl.size() ? sl.get(si).title : "?") + " (" + (si + 1) + " из " + sl.size() + ")"
-                        + ", LAN мимо VPN: " + st.flag(XKStore.P_LAN, true) + ", тип IP: " + st.ipPref() + ", фрагментация: " + st.flag(XKStore.P_FRAGMENT, false));
+                        + ", LAN мимо VPN: " + st.flag(XKStore.P_LAN, true) + ", тип IP: " + st.ipPref() + ", фрагментация: " + st.flag(XKStore.P_FRAGMENT, false) + ", журнал трафика: " + st.traffic());
             }
             if (!st.hasSubscription()) throw new Exception(Lang.tr("Нет подписки. Добавьте ссылку в приложении."));
             // geo files

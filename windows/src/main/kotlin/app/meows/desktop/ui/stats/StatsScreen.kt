@@ -104,7 +104,7 @@ private fun Totals(title: String, down: Long, up: Long, modifier: Modifier) {
 private fun TopDomains(tick: Int) {
     val cs = MaterialTheme.colorScheme
     val top = remember(tick) {
-        AppLog.traffic.toList().groupBy { it.dest.substringBeforeLast(':') }
+        AppLog.traffic.toList().filter { !it.local }.groupBy { it.host }
             .map { (host, l) -> Triple(host, l.size, l.last().route) }.sortedByDescending { it.second }.take(8)
     }
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = cs.surfaceContainer) {

@@ -216,3 +216,14 @@ func TestParseOptsNetFields(t *testing.T) {
 		t.Fatalf("%+v", o)
 	}
 }
+
+func TestParseOptsTrafficAndAccessLog(t *testing.T) {
+	if parseOpts(`{}`).Traffic || !parseOpts(`{"traffic":true}`).Traffic {
+		t.Fatal("traffic flag parsing")
+	}
+	out := withAccessLog([]byte(`{"log":{"loglevel":"warning"}}`))
+	s := string(out)
+	if !strings.Contains(s, `"access":""`) || !strings.Contains(s, `"loglevel":"info"`) {
+		t.Fatal(s)
+	}
+}

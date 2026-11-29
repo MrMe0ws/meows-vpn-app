@@ -32,10 +32,11 @@ object AppLog {
     @JvmStatic fun addCore(line: String) {
         val t = line.trim()
         if (t.isEmpty() || t.startsWith("XKSTAT") || t == "XKOK") return
+        if (TrafficLog.accept(t)) return   // журнал доступа и подробности ядра ([Info]) → вкладка «Трафик», не в CORE
         add("CORE", t)
     }
 
-    @JvmStatic @Synchronized fun clear() { buf.clear(); rev.value++ }
+    @JvmStatic fun clear() { synchronized(this) { buf.clear(); rev.value++ }; TrafficLog.clear() }
 
     @Synchronized fun snapshot(): List<LogLine> = buf.toList()
 

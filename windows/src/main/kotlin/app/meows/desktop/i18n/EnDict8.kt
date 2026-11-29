@@ -163,4 +163,5 @@ internal val enDict8 = mapOf(
         "The ports are used only in “System proxy” mode. Change them if a port is already taken by another program (for example, another VPN client). For programs that need manual proxy setup, use address 127.0.0.1 and the port from here. The proxy listens on this computer only. The connection will reconnect when a port changes.",
     "Порт — целое число от 1024 до 65535." to "A port is a whole number from 1024 to 65535.",
     "Порты SOCKS5 и HTTP должны различаться." to "The SOCKS5 and HTTP ports must differ.",
+    "Локальная сеть" to "Local network",
 )

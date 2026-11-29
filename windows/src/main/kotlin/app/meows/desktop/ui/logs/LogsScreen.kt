@@ -42,7 +42,8 @@ fun LogsScreen() {
     var tag by remember { mutableStateOf<String?>(null) }
     val showTraffic = tag == TRAFFIC
     val shown = if (showTraffic) emptyList() else AppLog.lines.filter { tag == null || it.tag == tag }
-    val traffic = AppLog.traffic.toList()
+    var showLocal by remember { mutableStateOf(false) }
+    val traffic = AppLog.traffic.toList().filter { showLocal || !it.local }
     val list = rememberLazyListState()
     LaunchedEffect(shown.size, tag) { if (shown.isNotEmpty()) list.scrollToItem(shown.lastIndex) }
 
@@ -50,6 +51,7 @@ fun LogsScreen() {
         Text(tr("Логи"), Modifier.padding(start = 8.dp, top = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.headlineMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             filters().forEach { (title, t) -> FilterChip(selected = tag == t, onClick = { tag = t }, label = { Text(title) }) }
+            if (showTraffic) FilterChip(selected = showLocal, onClick = { showLocal = !showLocal }, label = { Text(tr("Локальная сеть")) })
             Spacer(Modifier.weight(1f))
             FilledTonalButton(
                 onClick = { copyText(if (showTraffic) traffic.joinToString("\n") { AppLog.format(it) } else shown.joinToString("\n") { AppLog.format(it) }) },

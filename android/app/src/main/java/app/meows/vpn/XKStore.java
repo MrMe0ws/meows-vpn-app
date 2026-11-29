@@ -48,6 +48,7 @@ public final class XKStore {
     public static final String P_EXCLUDED = "excludedApps";
     public static final String P_APPS_MODE = "appsMode";   // "off" | "bypass" (по умолчанию) | "only": как применять список excludedApps
     public static final String P_IP_PREF = "ipPref";       // "v4" (по умолчанию) | "v6" | "auto"
+    public static final String P_TRAFFIC = "traffic";      // default true: журнал доступа ядра для вкладки «Трафик» в логах
     public static final String P_FRAGMENT = "fragment";    // default false: фрагментация TLS ClientHello к серверу
     public static final String P_CATS = "bypassCats";
     public static final String P_SITES = "bypassSites";
@@ -213,6 +214,7 @@ public final class XKStore {
         return ("v6".equals(m) || "auto".equals(m)) ? m : "v4";
     }
     public boolean fragment() { return sp.getBoolean(P_FRAGMENT, false); }
+    public boolean traffic() { return sp.getBoolean(P_TRAFFIC, true); }
 
     // ---------- headers ----------
     private JSONObject headers() {
@@ -271,6 +273,7 @@ public final class XKStore {
             o.put("noVV", true);
             o.put("ipPref", ipPref());
             o.put("fragment", fragment());
+            o.put("traffic", traffic());
             o.put("profile", app.meows.vpn.routing.RoutingProfiles.INSTANCE.selectedJson(this));
             o.put("cats", new JSONArray(bypassCats()));
             o.put("domains", new JSONArray(bypassSites()));

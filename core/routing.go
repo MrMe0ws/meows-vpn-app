@@ -17,6 +17,7 @@ type xkOpts struct {
 	KillSwitch bool   `json:"killSwitch"` // Windows TUN: блокировать всё, кроме локальной сети, вне туннеля (см. conf.go)
 	AllVpn   bool     `json:"allVpn"` // всё через VPN, кроме торрентов и локальной сети (см. allvpn.go)
 	Profile  string   `json:"profile"` // выбранный профиль маршрутизации (JSON формата Happ, см. profile.go); пусто — правила подписки
+	Traffic  bool     `json:"traffic"` // Android: журнал доступа Xray в stdout для вкладки «Трафик» (withAccessLog, conf.go)
 	Lite     bool     `json:"lite"`
 	NoVV     bool     `json:"noVV"`    // white-label build: no built-in VkusVill bypass    // iOS: ~50 MB extension limit — skip the heaviest geo lists
 }

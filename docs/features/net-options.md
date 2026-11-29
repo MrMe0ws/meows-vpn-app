@@ -12,6 +12,7 @@
 | `appsMode` | `"bypass"` | `bypass` — `apps` идут мимо VPN; `only` — через VPN только `apps` |
 | `apps` | — | Имена процессов (Windows) |
 | `killSwitch` | `false` | Windows TUN: блок всего вне туннеля, кроме локальной сети |
+| `traffic` | `false` | Android: включает журнал доступа Xray (`withAccessLog`: `log.access=""`, `loglevel=info`) для вкладки «Трафик»; Windows включает его всегда. Приложение шлёт `true` по умолчанию (настройка «Журнал трафика», `docs/features/logs.md`) |
 
 ### ipPref
 

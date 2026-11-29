@@ -84,7 +84,8 @@ func main() {
 	if err != nil {
 		fail(err.Error())
 	}
-	addRouting(obj, parseOpts(ac.Opts))
+	opts := parseOpts(ac.Opts)
+	addRouting(obj, opts)
 	sanitizeGeo(obj, os.Args[2])
 	cfg, err := buildTunConfig(obj)
 	if err != nil {
@@ -97,6 +98,9 @@ func main() {
 	}
 	os.Setenv("xray.tun.fd", fmt.Sprint(fd))
 
+	if opts.Traffic {
+		cfg = withAccessLog(cfg) // «taking detour…/accepted…/got answer…» → вкладка «Трафик» (log/TrafficParser.kt)
+	}
 	cfg = withStats(cfg)
 	config, err := core.LoadConfig("json", bytes.NewReader(cfg))
 	if err != nil {

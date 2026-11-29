@@ -130,4 +130,9 @@ internal val enDict9 = mapOf(
     "Поделиться" to "Share",
     "Логи скопированы" to "Logs copied",
     "Пока пусто. Здесь появятся события подключения, подписки и ядра." to "Nothing yet. Connection, subscription and core events will appear here.",
+    "Локальная сеть" to "Local network",
+    "Журнал трафика" to "Traffic log",
+    "Показывает, куда ходят приложения. Немного нагружает телефон — выключите, если не нужен." to "Shows where your apps connect. Puts a little load on the phone — turn it off if you don't need it.",
+    "Журнал трафика выключен. Включите его в «Для опытных → Журнал трафика»." to "The traffic log is off. Turn it on in Advanced → Traffic log.",
+    "Пока пусто. Подключитесь к VPN — здесь появятся соединения приложений." to "Nothing yet. Connect to the VPN and app connections will appear here.",
 )

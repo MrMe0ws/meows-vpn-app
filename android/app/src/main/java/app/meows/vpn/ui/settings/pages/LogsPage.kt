@@ -44,10 +44,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.meows.vpn.MeowsViewModel
+import app.meows.vpn.XKStore
 import app.meows.vpn.i18n.tr
 import app.meows.vpn.log.AppLog
+import app.meows.vpn.log.TrafficLine
+import app.meows.vpn.log.TrafficLog
 
-private fun filters() = listOf(tr("Всё") to null, "VPN" to "VPN", tr("Ядро") to "CORE", tr("Подписка") to "SUB")
+private const val TRAFFIC = "TRAFFIC"
+private fun filters() = listOf(tr("Всё") to null, tr("Трафик") to TRAFFIC, "VPN" to "VPN", tr("Ядро") to "CORE", tr("Подписка") to "SUB")
 
 /** «Для опытных → Логи»: события VPN, вывод ядра и обновление подписки. Ссылка подписки в журнал не попадает. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,15 +59,21 @@ private fun filters() = listOf(tr("Всё") to null, "VPN" to "VPN", tr("Ядр�
 fun LogsPage(vm: MeowsViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val rev by AppLog.revision.collectAsState()
+    val trev by TrafficLog.revision.collectAsState()
     var tag by remember { mutableStateOf<String?>(null) }
-    val shown = remember(rev, tag) { AppLog.snapshot().filter { tag == null || it.tag == tag } }
+    var showLocal by remember { mutableStateOf(false) }
+    val traffic = tag == TRAFFIC
+    val events = remember(rev, tag) { if (traffic) emptyList() else AppLog.snapshot().filter { tag == null || it.tag == tag } }
+    val conns = remember(trev, tag, showLocal) { if (traffic) TrafficLog.snapshot().filter { showLocal || !it.local } else emptyList() }
+    val count = if (traffic) conns.size else events.size
     val list = rememberLazyListState()
     // новые строки внизу; если пользователь листает вверх (не в конце списка) — прокрутку не трогаем
-    LaunchedEffect(shown.size, tag) {
+    LaunchedEffect(count, tag) {
         val last = list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-        if (shown.isNotEmpty() && last >= shown.lastIndex - 2) list.scrollToItem(shown.lastIndex)
+        if (count > 0 && last >= count - 3) list.scrollToItem(count - 1)
     }
-    val text = { shown.joinToString("\n") { AppLog.format(it) } }
+    // копируется и отправляется то, что показано фильтром (для «Трафика» — видимый список соединений)
+    val text = { if (traffic) conns.joinToString("\n") { TrafficLine.format(it) } else events.joinToString("\n") { AppLog.format(it) } }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
@@ -71,9 +81,9 @@ fun LogsPage(vm: MeowsViewModel, onBack: () -> Unit) {
                 title = { Text(tr("Логи")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } },
                 actions = {
-                    IconButton(onClick = { copyLogs(ctx, text()); vm.toast = tr("Логи скопированы") }, enabled = shown.isNotEmpty()) { Icon(Icons.Rounded.ContentCopy, tr("Скопировать")) }
-                    IconButton(onClick = { shareLogs(ctx, text()) }, enabled = shown.isNotEmpty()) { Icon(Icons.Rounded.Share, tr("Поделиться")) }
-                    IconButton(onClick = AppLog::clear, enabled = shown.isNotEmpty()) { Icon(Icons.Rounded.DeleteSweep, tr("Очистить")) }
+                    IconButton(onClick = { copyLogs(ctx, text()); vm.toast = tr("Логи скопированы") }, enabled = count > 0) { Icon(Icons.Rounded.ContentCopy, tr("Скопировать")) }
+                    IconButton(onClick = { shareLogs(ctx, text()) }, enabled = count > 0) { Icon(Icons.Rounded.Share, tr("Поделиться")) }
+                    IconButton(onClick = AppLog::clear, enabled = count > 0) { Icon(Icons.Rounded.DeleteSweep, tr("Очистить")) }
                 },
             )
         },
@@ -82,12 +92,22 @@ fun LogsPage(vm: MeowsViewModel, onBack: () -> Unit) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 filters().forEach { (title, t) -> FilterChip(selected = tag == t, onClick = { tag = t }, label = { Text(title) }) }
             }
+            if (traffic) FilterChip(selected = showLocal, onClick = { showLocal = !showLocal }, label = { Text(tr("Локальная сеть")) }, modifier = Modifier.padding(top = 8.dp))
             Surface(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-                if (shown.isEmpty()) {
-                    Text(tr("Пока пусто. Здесь появятся события подключения, подписки и ядра."), Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (count == 0) {
+                    val off = !vm.flag(XKStore.P_TRAFFIC, true)
+                    Text(
+                        when {
+                            !traffic -> tr("Пока пусто. Здесь появятся события подключения, подписки и ядра.")
+                            off -> tr("Журнал трафика выключен. Включите его в «Для опытных → Журнал трафика».")
+                            else -> tr("Пока пусто. Подключитесь к VPN — здесь появятся соединения приложений.")
+                        },
+                        Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 } else SelectionContainer {
                     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(12.dp)) {
-                        items(shown) { l ->
+                        if (traffic) items(conns) { TrafficRow(it) }
+                        else items(events) { l ->
                             Text(AppLog.format(l), fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
