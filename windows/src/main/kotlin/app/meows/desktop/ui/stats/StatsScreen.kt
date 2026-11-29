@@ -1,5 +1,7 @@
 package app.meows.desktop.ui.stats
 
+import app.meows.desktop.ui.components.pageWidth
+
 import app.meows.desktop.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +46,7 @@ fun StatsScreen(app: AppModel) {
     val now = samples.lastOrNull()
     val cs = MaterialTheme.colorScheme
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 16.dp)) {
         Text(tr("Статистика"), Modifier.padding(start = 8.dp, top = 20.dp, bottom = 16.dp), style = MaterialTheme.typography.headlineMedium)
         if (app.state != ConnState.Connected) {
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = cs.surfaceContainer) {

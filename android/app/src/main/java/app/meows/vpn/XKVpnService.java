@@ -160,6 +160,13 @@ public class XKVpnService extends VpnService {
     }
 
     private void excludeApps(Builder b, XKStore st) {
+        if (st.appsOnlyActive()) { // «VPN только для выбранных»: Android не разрешает мешать allowed и disallowed — disallowed-логику пропускаем целиком
+            int added = 0;
+            for (String p : st.excludedApps()) {
+                try { b.addAllowedApplication(p); added++; } catch (PackageManager.NameNotFoundException ignored) { }
+            }
+            if (added > 0) return; // все выбранные удалены с устройства — падаем в обычный режим ниже, иначе в VPN пойдёт всё (и наше приложение)
+        }
         Set<String> pkgs = new LinkedHashSet<>();
         pkgs.add(getPackageName()); // our own traffic (subscription, pings, core) goes direct
         for (String p : ALWAYS_DIRECT) pkgs.add(p);
@@ -173,7 +180,7 @@ public class XKVpnService extends VpnService {
         } catch (Exception ignored) { }
         if (!st.allVpn()) { // «Весь трафик через VPN»: российские и выбранные приложения тоже идут через VPN
             if (st.ruApps()) for (String p : RU_APPS) pkgs.add(p);
-            pkgs.addAll(st.excludedApps());
+            if ("bypass".equals(st.appsMode()) || "only".equals(st.appsMode())) pkgs.addAll(st.excludedApps());
         }
         for (String p : pkgs) {
             try { b.addDisallowedApplication(p); } catch (PackageManager.NameNotFoundException ignored) { }

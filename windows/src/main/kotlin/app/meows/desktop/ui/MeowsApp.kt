@@ -44,10 +44,12 @@ fun MeowsApp(app: AppModel) {
             MeowsRail(page, { page = it }, onAdd = { adding = true }, expanded = app.railExpanded, onToggle = app::toggleRail)
             when (page) {
                 Page.Home -> HomeScreen(app, onAdd = { adding = true })
-                Page.Settings -> Centered { SettingsScreen(app) { page = Page.Home } }
-                Page.Stats -> Centered { StatsScreen(app) }
+                // Настройки, статистика, «О программе» — во всю ширину: прокрутка работает и над пустыми полями,
+                // а колонку до 760 dp по центру держит сам экран (ui/components/PageWidth.kt).
+                Page.Settings -> SettingsScreen(app) { page = Page.Home }
+                Page.Stats -> StatsScreen(app)
                 Page.Logs -> Centered { LogsScreen() }
-                Page.About -> Centered { AboutScreen(app) }
+                Page.About -> AboutScreen(app)
             }
         }
     }
@@ -62,7 +64,7 @@ fun MeowsApp(app: AppModel) {
     }
 }
 
-/** Страницы-списки не растягиваем на всю ширину окна: колонка до 760 dp по центру. */
+/** «Логи»: колонка до 760 dp по центру (список прокручивается внутри своей карточки). Страницы с прокруткой — `Modifier.pageWidth()`. */
 @Composable
 private fun Centered(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.widthIn(max = 760.dp).fillMaxSize()) { content() } }

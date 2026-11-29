@@ -60,7 +60,7 @@ fun TrayMenuWindow(app: AppModel, anchor: Point?, onHide: () -> Unit) {
             Surface(Modifier.fillMaxSize().padding(4.dp), shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer, border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 8.dp) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(Res.bitmap("icon.png"), null, Modifier.size(32.dp)); Spacer(Modifier.width(12.dp))
+                        Image(Res.bitmap("icon.png"), null, Modifier.size(32.dp), filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium); Spacer(Modifier.width(12.dp))
                         Column {
                             Text("Meows", style = MaterialTheme.typography.titleMedium)
                             val on = app.state == ConnState.Connected

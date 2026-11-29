@@ -1,5 +1,7 @@
 package app.meows.desktop.ui.settings
 
+import app.meows.desktop.ui.components.pageWidth
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -65,6 +67,7 @@ fun ProfilesScreen(app: AppModel, onBack: () -> Unit, openEdit: (String) -> Unit
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
+                modifier = Modifier.pageWidth(),
                 title = { Text(tr("Профили")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } },
                 actions = {
@@ -74,7 +77,7 @@ fun ProfilesScreen(app: AppModel, onBack: () -> Unit, openEdit: (String) -> Unit
             )
         },
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).pageWidth()) {
             Group(tr("Профили маршрутизации"), footer) {
                 ProfileRow(
                     subName, tr("Правила вашей подписки"), listOf(tr("Подписка") to true, tr("Чтение") to false), selected == RoutingProfiles.SUBSCRIPTION,

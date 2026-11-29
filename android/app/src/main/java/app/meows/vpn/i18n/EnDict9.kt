@@ -105,4 +105,22 @@ internal val enDict9 = mapOf(
     "Только просмотр" to "View only",
     "Это правила шаблона вашей подписки для выбранного сервера (у других серверов они могут отличаться). Править их нельзя, но можно скопировать в свой профиль." to
         "These are the rules of your subscription's template for the selected server (other servers may differ). You can't edit them, but you can copy them into your own profile.",
+    "Предпочитаемый тип IP" to "Preferred IP type",
+    "Фрагментация" to "Fragmentation",
+    "Делит начало соединения с сервером на части — помогает, если провайдер мешает подключиться. Может немного замедлить подключение." to
+        "Splits the start of the connection to the server into pieces — helps when your ISP interferes with connecting. May slow connecting down slightly.",
+    "Приложения" to "Apps",
+    "Системные настройки" to "System settings",
+    "VPN только для выбранных" to "VPN only for selected apps",
+    "Выбранные без VPN" to "Selected apps bypass VPN",
+    "Список не используется: все приложения работают по общим правилам." to "The list is not used: all apps follow the general rules.",
+    "Выбранные приложения ходят напрямую, остальные — по правилам Meows." to "Selected apps connect directly, the rest follow Meows rules.",
+    "Через VPN идут только выбранные приложения, остальные — напрямую. Если никого не выбрать, работает режим «Выбранные без VPN»." to
+        "Only the selected apps go through the VPN, the rest connect directly. If none are selected, “Selected apps bypass VPN” is used.",
+    "Режим применяется при следующем подключении; если VPN включён, он переподключится сам." to "The mode applies on the next connection; if the VPN is on, it reconnects by itself.",
+    "Список пуст — пока работает режим «Выбранные без VPN». Отметьте приложения, чтобы включить «VPN только для выбранных»." to
+        "The list is empty, so “Selected apps bypass VPN” is in effect. Select apps to enable “VPN only for selected apps”.",
+    "Список приложений не используется." to "The app list is not used.",
+    "Через VPN идут только выбранные приложения. Если список пуст, работает режим «Выбранные без VPN»." to
+        "Only the selected apps go through the VPN. If the list is empty, “Selected apps bypass VPN” is used.",
 )

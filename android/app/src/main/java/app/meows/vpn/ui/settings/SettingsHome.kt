@@ -45,7 +45,7 @@ fun SettingsHome(vm: MeowsViewModel, onBack: () -> Unit, open: (SettingsPage) ->
     val ctx = LocalContext.current
     val theme = listOf(tr("Авто"), tr("Светлая"), tr("Тёмная"))[vm.themeMode.coerceIn(0, 2)]
     val color = if (vm.dynamicColors) tr("из обоев") else Palettes.names[vm.palette.coerceIn(0, Palettes.names.lastIndex)]
-    val bypassCount = st.bypassCats().size + st.bypassSites().size + st.excludedApps().size
+    val bypassCount = st.bypassCats().size + st.bypassSites().size + (if (st.appsMode() == "bypass") st.excludedApps().size else 0)
 
     SettingsPageScaffold(tr("Настройки"), onBack) {
         // группы по смыслу: внешний вид / работа VPN / измерения / приложение; между группами зазор больше, чем между пунктами

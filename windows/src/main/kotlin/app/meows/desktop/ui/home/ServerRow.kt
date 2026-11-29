@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -90,7 +91,7 @@ fun FlagBadge(flag: String?, compact: Boolean = false) {
     else flag?.codePoints()?.toArray()?.filter { it in 0x1F1E6..0x1F1FF }?.map { ('a'.code + it - 0x1F1E6).toChar() }?.joinToString("")
     val img = remember(code) { code?.let { runCatching { Res.bitmap("flags/$it.png") }.getOrNull() } }
     if (img != null) {
-        Image(img, code, Modifier.width(w).height(h).clip(RoundedCornerShape(if (compact) 5.dp else 6.dp)), contentScale = ContentScale.Crop)
+        Image(img, code, Modifier.width(w).height(h).clip(RoundedCornerShape(if (compact) 5.dp else 6.dp)), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
     } else {
         Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.width(w)) {
             Text(code?.uppercase() ?: "VPN", Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

@@ -1,5 +1,7 @@
 package app.meows.desktop.ui.about
 
+import app.meows.desktop.ui.components.pageWidth
+
 import app.meows.desktop.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -46,7 +48,7 @@ private fun InfoRow(title: String, value: String, onClick: (() -> Unit)? = null,
 @Composable
 fun AboutScreen(app: AppModel) {
     val os = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${System.getProperty("os.arch")}"
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).pageWidth().padding(horizontal = 16.dp)) {
         Text(tr("О программе"), Modifier.padding(start = 8.dp, top = 20.dp, bottom = 16.dp), style = MaterialTheme.typography.headlineMedium)
         Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             Column(Modifier.padding(vertical = 4.dp)) {

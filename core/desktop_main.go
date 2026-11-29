@@ -3,6 +3,8 @@
 // Desktop (Windows): режим "tun" (wintun, админ) или "proxy" — локальный SOCKS5 + HTTP на 127.0.0.1 (приложение включает системный прокси).
 //   meows-core.exe <config.json> <asset-dir>                      запуск ядра
 //   meows-core.exe measure <sub-file> <url> <timeout-ms> <i,j,k>  реальный пинг серверов
+//   meows-core.exe guard                                          страж kill switch (guard_windows.go): блок вне туннеля, пока открыт stdin
+//   meows-core.exe tunclean                                       удалить зависший адаптер MeowsTun (tunclean_windows.go)
 // Родитель держит stdin открытым: закрылся stdin (приложение закрыто/упало) — ядро завершается само.
 package main
 
@@ -36,6 +38,14 @@ func main() {
 		runMeasure()
 		return
 	}
+	if len(os.Args) >= 2 && os.Args[1] == "guard" {
+		runGuard()
+		return
+	}
+	if len(os.Args) >= 2 && os.Args[1] == "tunclean" {
+		runTunClean()
+		return
+	}
 	if len(os.Args) < 3 {
 		fail("usage: meows-core <config.json> <asset-dir>")
 	}
@@ -60,11 +70,12 @@ func main() {
 	if err != nil {
 		fail(err.Error())
 	}
-	addRouting(obj, parseOpts(dc.Opts))
+	opts := parseOpts(dc.Opts)
+	addRouting(obj, opts)
 	sanitizeGeo(obj, os.Args[2])
 	var cfg []byte
 	if dc.Mode == "tun" {
-		cfg, err = buildWinTunConfig(obj)
+		cfg, err = buildWinTunConfig(obj, opts)
 	} else {
 		cfg, err = buildProxyConfig(obj, dc.SocksPort, dc.HttpPort)
 	}

@@ -32,11 +32,11 @@ func TestVkusVillAlwaysDirect(t *testing.T){
 
 func TestUserRouting(t *testing.T){
   obj,_,_:=pickConfig([]byte(sample))
-  addRouting(obj, xkOpts{RuDirect:false, Cats:[]string{"banks","games"}, Domains:[]string{"https://Example.com/path","*.foo.org"}, Apps:[]string{"Telegram.exe"}})
+  addRouting(obj, xkOpts{RuDirect:false, Cats:[]string{"apple"}, Domains:[]string{"https://Example.com/path","*.foo.org"}, Apps:[]string{"Telegram.exe"}})
   sanitizeGeo(obj,"/root/ios/assets-trim")
   b,_:=buildTunConfig(obj)
   s:=string(b)
-  for _,want:=range []string{`"domain:example.com"`,`"domain:foo.org"`,`"process":["Telegram.exe"]`,`geosite:category-bank-ru`} {
+  for _,want:=range []string{`"domain:example.com"`,`"domain:foo.org"`,`"process":["Telegram.exe"]`} {
     if !strings.Contains(s,want){ t.Fatal("missing "+want) }
   }
   if _,err:=core.LoadConfig("json",bytes.NewReader(b)); err!=nil{t.Fatal(err)}

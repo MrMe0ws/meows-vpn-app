@@ -27,6 +27,9 @@ import app.meows.desktop.system.Elevation
 import app.meows.desktop.update.UpdateController
 import app.meows.desktop.vpn.CoreProcess
 import app.meows.desktop.vpn.FailoverWatch
+import app.meows.desktop.vpn.KillSwitch
+import app.meows.desktop.vpn.TunClean
+import app.meows.desktop.vpn.NetOptions
 import app.meows.desktop.vpn.PingRunner
 import app.meows.desktop.vpn.Probe
 import app.meows.desktop.vpn.SystemProxy
@@ -88,12 +91,19 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     var profilesRev by mutableIntStateOf(0)                                // растёт при любой правке профилей маршрутизации: экраны профилей перерисовываются
     var railExpanded by mutableStateOf(settings.bool("railExpanded", true))   // боковое меню: с подписями / только иконки
     var autoSwitch by mutableStateOf(settings.bool("autoSwitch", true))   // сменить сервер, если текущий перестал отвечать
+    /** Тип IP, фрагментация, kill switch, прокси для приложений (vpn/NetOptions.kt). */
+    val net = NetOptions(settings) { if (state != ConnState.Idle) reconnect() }
     val switchFilter = SwitchFilter(settings)                              // на какие серверы можно переключаться
     var remind by mutableStateOf(settings.bool("remind", true))         // напоминания о сроке и трафике
     var notifier: ((String, String, String?) -> Unit)? = null             // всплывающее уведомление (ставит трей)
     private val switchTimes = ArrayDeque<Long>()
     private val watch = FailoverWatch(scope, { autoSwitch }, { state == ConnState.Connected },
         { Probe.viaVpn(if (mode == VpnMode.Proxy) CoreProcess.HTTP_PORT else null) }) { failover() }
+    /**
+     * Поколение подключения: connect/disconnect/reconnect/выход увеличивают его, и устаревшая цепочка попыток молча заканчивается.
+     * Объявлено ДО init: init может сразу вызвать connect() («Подключаться при запуске»), а поля Kotlin создаются по порядку.
+     */
+    private val gen = java.util.concurrent.atomic.AtomicInteger()
 
     init {
         Lang.init(settings)
@@ -129,7 +139,7 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
         windowVisible = true; showTick++
     }
 
-    private fun opts() = JSONObject().put("ruDirect", ruDirect).put("blockAds", false).put("allVpn", allVpn).put("noVV", true).put("profile", RoutingProfiles.selectedJson(settings)).toString()
+    private fun opts() = net.putInto(JSONObject().put("ruDirect", ruDirect).put("blockAds", false).put("allVpn", allVpn).put("noVV", true).put("profile", RoutingProfiles.selectedJson(settings))).toString()
 
     private fun saveSubs() = SubEntry.save(settings, subs, active?.id ?: -1)
 
@@ -187,20 +197,76 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
         }
     }
 
+
     fun connect() {
         val s = sub ?: return
         if (mode == VpnMode.Tun && !Elevation.isAdmin()) { elevateAndConnect(); return }
+        val my = gen.incrementAndGet()
         state = ConnState.Connecting
         StatsFeed.reset()
         AppLog.add("VPN", "Подключаемся: ${s.servers.getOrNull(selected)?.title ?: "сервер $selected"}, режим «${mode.title}»")
-        scope.launch {
-            core.start(s, selected, opts(), mode.key) { tail ->
-                proxy.restore(); state = ConnState.Idle; connectedAt = 0
-                error = tr("Подключение прервано") to (tail ?: tr("Ядро остановилось"))
-            }.onSuccess {
-                if (mode == VpnMode.Proxy) runCatching { proxy.enable(CoreProcess.HTTP_PORT) }.onFailure { error = tr("Системный прокси") to (it.message ?: tr("Не удалось включить")) }
+        scope.launch { runConnect(s, my, mode) }
+    }
+
+    /**
+     * Цепочка попыток подключения. TUN — до 4 попыток (паузы 3/6/10 с, между ними `tunclean`), прокси — 2 (пауза 2 с).
+     * С включённым kill switch после последней попытки блокировку не снимаем: показываем ошибку один раз и пробуем дальше раз в 30 с,
+     * пока пользователь не нажмёт «Отключить».
+     */
+    private suspend fun runConnect(s: SubscriptionData, my: Int, m: VpnMode) {
+        val tun = m == VpnMode.Tun
+        val guarded = tun && net.killSwitch && Elevation.isAdmin()
+        if (guarded) {
+            val r = KillSwitch.arm()
+            if (gen.get() != my) { if (state == ConnState.Idle) KillSwitch.disarm(); return }
+            r.onFailure {
+                // Без защиты не подключаемся: пользователь включил kill switch, тихо остаться без него хуже, чем увидеть ошибку.
+                state = ConnState.Idle; connectedAt = 0
+                error = tr("Блокировка без VPN не включилась") to ((it.message ?: tr("Ошибка")) + "\n\n" + tr("Подключение не начато, чтобы не оставить вас без защиты. Повторите или выключите «Блокировать интернет без VPN» в настройках."))
+            }
+            if (r.isFailure) return
+        } else KillSwitch.disarm()
+        val total = if (tun) 4 else 2
+        val pauses = if (tun) longArrayOf(3_000, 6_000, 10_000) else longArrayOf(2_000)
+        var attempt = 0
+        var shown = false
+        while (true) {
+            attempt++
+            val r = core.start(s, selected, opts(), m.key, timeoutSec = if (tun) 30L else 20L) { tail -> onCoreExit(tail, my, guarded) }
+            if (gen.get() != my) { if (r.isSuccess) core.stop(); return }
+            if (r.isSuccess) {
+                if (m == VpnMode.Proxy) runCatching { proxy.enable(CoreProcess.HTTP_PORT) }.onFailure { error = tr("Системный прокси") to (it.message ?: tr("Не удалось включить")) }
+                else if (shown) error = null
                 connectedAt = System.currentTimeMillis(); state = ConnState.Connected; AppLog.add("VPN", "Подключено"); watch.start()
-            }.onFailure { state = ConnState.Idle; AppLog.add("VPN", "Не подключилось: ${it.message}"); error = tr("Не подключилось") to (it.message ?: tr("Ошибка ядра")) }
+                return
+            }
+            val msg = r.exceptionOrNull()?.message ?: tr("Ошибка ядра")
+            AppLog.add("VPN", "Не подключилось (попытка $attempt): $msg")
+            if (attempt >= total && !shown) {
+                if (!guarded) {
+                    state = ConnState.Idle; connectedAt = 0
+                    error = tr("Не подключилось") to msg
+                    return
+                }
+                shown = true
+                error = tr("Не подключилось") to (msg + "\n\n" + tr("Интернет заблокирован, пока VPN не подключится. Приложение продолжает попытки; чтобы вернуть интернет, нажмите «Отключить»."))
+            }
+            if (tun) TunClean.run()
+            delay(if (attempt < total) pauses[attempt - 1] else 30_000L)
+            if (gen.get() != my) return
+        }
+    }
+
+    /** Ядро завершилось само. С kill switch интернет заблокирован — переподключаемся теми же попытками; без него — как раньше: Idle и ошибка. */
+    private fun onCoreExit(tail: String?, my: Int, guarded: Boolean) {
+        if (gen.get() != my) return
+        watch.stop(); proxy.restore(); connectedAt = 0
+        if (guarded && KillSwitch.armed) {
+            AppLog.add("VPN", "Ядро остановилось (${tail ?: "без сообщения"}) — kill switch держит блокировку, переподключаемся")
+            connect()
+        } else {
+            state = ConnState.Idle
+            error = tr("Подключение прервано") to (tail ?: tr("Ядро остановилось"))
         }
     }
 
@@ -213,17 +279,20 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     fun chooseMode(m: VpnMode) {
         if (m == mode) return
         val was = state != ConnState.Idle
-        if (was) { proxy.restore(); core.stop(); state = ConnState.Idle; connectedAt = 0 }
+        if (was) { gen.incrementAndGet(); watch.stop(); proxy.restore(); core.stop(); KillSwitch.disarm(); state = ConnState.Idle; connectedAt = 0 }
         mode = m; settings.set("mode", m.key)
         if (was) connect()
     }
 
+    /** Явное отключение пользователем: обрывает попытки подключения, останавливает ядро и снимает kill switch. */
     fun disconnect() {
+        gen.incrementAndGet()
         watch.stop()
-        scope.launch { proxy.restore(); core.stop(); state = ConnState.Idle; connectedAt = 0; AppLog.add("VPN", "Отключено") }
+        scope.launch { proxy.restore(); core.stop(); KillSwitch.disarm(); state = ConnState.Idle; connectedAt = 0; AppLog.add("VPN", "Отключено") }
     }
 
-    private fun reconnect() { watch.stop(); scope.launch { proxy.restore(); core.stop(); connect() } }
+    /** Переподключение (смена сервера, настроек): kill switch остаётся включённым — connect() его не снимает. */
+    private fun reconnect() { gen.incrementAndGet(); watch.stop(); scope.launch { proxy.restore(); core.stop(); connect() } }
 
     fun pingAll(e: SubEntry) {
         if (e.pinging) return
@@ -333,5 +402,5 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     /** Скачанное обновление: запускаем установщик и закрываемся (он сам перезапустит приложение). */
     fun installUpdate() { if (updates.launchInstaller()) { shutdown(); exitRequested = true } }
 
-    fun shutdown() { watch.stop(); proxy.restore(); core.stop() }
+    fun shutdown() { gen.incrementAndGet(); watch.stop(); proxy.restore(); core.stop(); KillSwitch.disarm() }
 }

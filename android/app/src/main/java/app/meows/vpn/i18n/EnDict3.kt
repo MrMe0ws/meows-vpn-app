@@ -21,7 +21,7 @@ internal val enDict3 = mapOf(
     "Мы скопируем отчёт о вашем устройстве — вставьте его в чат, так поддержка быстрее поймёт, что случилось. Ссылка подписки в отчёт не попадает." to "We'll copy a report about your device — paste it into the chat so support can understand faster what happened. Your subscription link isn't included in the report.",
     "Мяу-зелёный" to "Meow green",
     "Наведите камеру на QR-код подписки" to "Point the camera at the subscription QR code",
-    "Нажмите ⚙ рядом с Meows → «Постоянная VPN»" to "Tap ⚙ next to Meows → “Always-on VPN”",
+    "Нажмите ⚙ рядом с Meows → «Постоянная VPN» и «Блокировать соединения без VPN»" to "Tap ⚙ next to Meows → “Always-on VPN” and “Block connections without VPN”",
     "Назад" to "Back",
     "Написать в поддержку" to "Contact support",
     "Напоминания о подписке" to "Subscription reminders",

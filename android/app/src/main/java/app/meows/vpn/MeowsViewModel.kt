@@ -345,6 +345,13 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
 
     fun setBypassCats(s: Set<String>) { st.setBypassCats(s); bump(); reconnectIfNeeded("bypass") }
     fun setBypassSites(s: Collection<String>) { st.setBypassSites(s); bump(); reconnectIfNeeded("bypass") }
+    /** Строковая настройка (режим приложений, тип IP); применяется переподключением. */
+    fun setStrPref(key: String, value: String, reconnect: Boolean = false) {
+        st.prefs().edit().putString(key, value).apply()
+        bump(); if (reconnect) reconnectIfNeeded(key)
+    }
+    fun strPref(key: String, def: String): String { rev; return st.prefs().getString(key, def) ?: def }
+
     fun setExcludedApps(s: Set<String>) { st.setExcludedApps(s); bump(); reconnectIfNeeded("bypass") }
 
     companion object { private val PING_TOKEN = Any(); private val APPLY_TOKEN = Any() }

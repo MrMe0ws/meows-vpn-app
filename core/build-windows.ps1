@@ -15,7 +15,7 @@ if (-not (Test-Path "$Work\.git")) {
 git -C $Work checkout -q $commit
 
 $libxk = "$Work\libxk_win"; if (Test-Path $libxk) { [IO.Directory]::Delete($libxk, $true) }; New-Item -ItemType Directory $libxk | Out-Null
-Get-ChildItem "$here\*.go" | Where-Object { $_.Name -ne "xk_test.go" } | Copy-Item -Destination $libxk -Force
+Get-ChildItem "$here\*.go" | Where-Object { $_.Name -notlike "*_test.go" } | Copy-Item -Destination $libxk -Force
 
 $env:GOFLAGS = "-mod=mod"; $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"; $env:CC = ""
 $exe = "$out\meows-core.exe"; if (Test-Path $exe) { [IO.File]::Delete($exe) }

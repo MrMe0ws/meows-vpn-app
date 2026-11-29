@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import app.meows.desktop.AppModel
 import app.meows.desktop.ui.components.Switch
 import app.meows.desktop.ui.components.hand
+import app.meows.desktop.vpn.VpnMode
 
 /** Интеграция с Windows: автозапуск, подключение при запуске, сворачивание в трей. */
 @Composable
@@ -34,6 +35,13 @@ fun SystemGroup(app: AppModel, openAutoSwitch: () -> Unit) {
         SplitSwitchRow(
             tr("Автопереключение серверов"), if (app.autoSwitch) app.switchFilter.summary(app.sub?.servers.orEmpty()) else tr("Выключено"),
             app.autoSwitch, openAutoSwitch, app::chooseAutoSwitch,
+        )
+        val tun = app.mode == VpnMode.Tun
+        SwitchRow(
+            tr("Блокировать интернет без VPN"),
+            if (tun) tr("Если VPN отвалится, весь интернет будет заблокирован, пока он не переподключится или вы не нажмёте «Отключить»")
+            else tr("Работает только в режиме «Все программы»"),
+            app.net.killSwitch, tun, app.net::chooseKillSwitch,
         )
         SwitchRow(tr("Напоминать об окончании"), tr("Срок подписки и трафик — уведомление у иконки в трее"), app.remind, app::chooseRemind)
         SwitchRow(tr("Сворачивать в трей при закрытии"), tr("Окно скрывается, VPN продолжает работать"), app.closeToTray, app::chooseCloseToTray)

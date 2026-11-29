@@ -142,7 +142,8 @@ func buildTunConfig(obj map[string]any) ([]byte, error) {
 
 // buildWinTunConfig — TUN для Windows (wintun.dll рядом с exe, нужны права администратора): тот же конфиг, что и на Android,
 // но адаптер создаёт и настраивает само ядро: маршруты в TUN, свои сокеты привязаны к физическому интерфейсу (autoOutboundsInterface).
-func buildWinTunConfig(obj map[string]any) ([]byte, error) {
+// Опции (docs/features/net-options.md): ipPref (маршруты IPv6 + защита от утечки IPv6), killSwitch (блок всего вне туннеля, кроме LAN).
+func buildWinTunConfig(obj map[string]any, o xkOpts) ([]byte, error) {
 	raw, err := buildTunConfig(obj)
 	if err != nil {
 		return nil, err
@@ -154,18 +155,39 @@ func buildWinTunConfig(obj map[string]any) ([]byte, error) {
 	ins, _ := cfg["inbounds"].([]any)
 	if len(ins) == 1 {
 		if in, ok := ins[0].(map[string]any); ok {
-			in["settings"] = map[string]any{
-				"name":                   "MeowsTun",
-				"desc":                   "Meows",
-				"mtu":                    1500,
-				"gateway":                []any{"10.255.0.1/30"},
-				"dns":                    []any{"1.1.1.1", "8.8.8.8"},
-				"autoSystemRoutingTable": []any{"0.0.0.0/0"},
-				"autoSystemWfpBlockLeak": []any{"dns"},
-			}
+			in["settings"] = winTunSettings(o, ipv6Disabled())
 		}
 	}
 	return json.Marshal(cfg)
+}
+
+// winTunSettings — settings TUN-входа Xray на Windows. noV6 — IPv6 выключен в системе (Xray с маршрутами ::/0 тогда не стартует).
+func winTunSettings(o xkOpts, noV6 bool) map[string]any {
+	mode, _ := ipPrefOf(o)
+	v6 := mode != prefV4 && !noV6 // v6/auto и IPv6 в системе доступен; иначе ведём себя как v4
+	gateway := []any{"10.255.0.1/30"}
+	dns := []any{"1.1.1.1", "8.8.8.8"}
+	routes := []any{"0.0.0.0/0"}
+	leak := []any{"dns"}
+	if v6 {
+		gateway = append(gateway, "fd66:f83a:c650::1/126")
+		dns = append(dns, "2606:4700:4700::1111", "2001:4860:4860::8888")
+		routes = append(routes, "::/0")
+	} else {
+		leak = append(leak, "misconfigtun") // IPv6 мимо туннеля запрещён: утечки по IPv6 нет
+	}
+	if o.KillSwitch {
+		leak = append(leak, "allexceptlan") // всё вне туннеля блокируется, кроме локальной сети (DNS внутри «allexceptlan»)
+	}
+	return map[string]any{
+		"name":                   "MeowsTun",
+		"desc":                   "Meows",
+		"mtu":                    1500,
+		"gateway":                gateway,
+		"dns":                    dns,
+		"autoSystemRoutingTable": routes,
+		"autoSystemWfpBlockLeak": leak,
+	}
 }
 
 // buildProxyConfig rewrites a client config for desktop use: inbounds -> local SOCKS5 + HTTP on 127.0.0.1

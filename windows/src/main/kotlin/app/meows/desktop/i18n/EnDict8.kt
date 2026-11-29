@@ -3,6 +3,51 @@ package app.meows.desktop.i18n
 /** Английские строки (часть 8): профили маршрутизации. */
 internal val enDict8 = mapOf(
 
+    "Маршруты, соединение, прокси для приложений" to "Routes, connection, per-app proxy",
+    "Соединение" to "Connection",
+    "При смене этих настроек соединение переподключится." to "The connection will reconnect when you change these settings.",
+    "Предпочитаемый тип IP" to "Preferred IP type",
+    "IPv4 — надёжнее: IPv6 вне VPN блокируется. «Авто» — как решит сеть." to "IPv4 is more reliable: IPv6 outside the VPN is blocked. “Auto” — whatever the network decides.",
+    "Авто" to "Auto",
+    "Фрагментация" to "Fragmentation",
+    "Блокировка без VPN не включилась" to "Blocking without VPN didn't turn on",
+    "Подключение не начато, чтобы не оставить вас без защиты. Повторите или выключите «Блокировать интернет без VPN» в настройках." to
+        "Connection wasn't started so you aren't left unprotected. Try again or turn off “Block internet without VPN” in settings.",
+    "Интернет заблокирован, пока VPN не подключится. Приложение продолжает попытки; чтобы вернуть интернет, нажмите «Отключить»." to
+        "Internet is blocked until VPN connects. The app keeps trying; to get the internet back, press “Disconnect”.",
+    "процесс защиты завершился" to "the protection process exited",
+    "процесс защиты не ответил за 10 секунд" to "the protection process didn't respond in 10 seconds",
+    "Делит начало соединения с сервером на части — помогает, если провайдер мешает подключиться. Может немного замедлить подключение." to
+        "Splits the start of the server connection into pieces — helps if your provider interferes. May slow down connecting a bit.",
+    "Прокси для приложений" to "Per-app proxy",
+    "Как задумано" to "As designed",
+    "Напрямую: %d" to "Direct: %d",
+    "Только через VPN: %d" to "VPN only: %d",
+    "Как работать" to "How it works",
+    "Список программ действует в режиме «Все программы»; при смене настройки соединение переподключится." to
+        "The app list works in “All programs” mode; the connection reconnects when you change it.",
+    "Сейчас выбран режим «Системный прокси»: список не действует. Включите режим «Все программы» на главном экране." to
+        "“System proxy” mode is on: the list has no effect. Switch to “All programs” on the main screen.",
+    "Правила маршрутизации решают сами" to "Routing rules decide",
+    "Выбранные — напрямую" to "Selected — direct",
+    "Эти программы идут мимо VPN, остальные — через него" to "These programs bypass the VPN, the rest go through it",
+    "Через VPN — только выбранные" to "VPN — selected only",
+    "Через VPN идут только эти программы, остальные — напрямую" to "Only these programs go through the VPN, the rest go direct",
+    "Программы" to "Programs",
+    "Список пуст — пока ни одна программа не выбрана, правило не действует." to "The list is empty — until you pick a program, the rule has no effect.",
+    "Убрать" to "Remove",
+    "Добавить программу" to "Add program",
+    "Поиск или имя программы" to "Search or program name",
+    "Добавить «%s»" to "Add “%s”",
+    "Запущенных программ не найдено" to "No running programs found",
+    "Показаны программы, которые запущены сейчас. Если нужной нет, запустите её или введите имя вручную." to
+        "Programs running right now are shown. If yours is missing, start it or type its name.",
+    "Готово" to "Done",
+    "Выбрано" to "Selected",
+    "Блокировать интернет без VPN" to "Block internet without VPN",
+    "Если VPN отвалится, весь интернет будет заблокирован, пока он не переподключится или вы не нажмёте «Отключить»" to
+        "If the VPN drops, all internet is blocked until it reconnects or you press “Disconnect”",
+    "Работает только в режиме «Все программы»" to "Works only in “All programs” mode",
     "Профили" to "Profiles",
     "Профили маршрутизации" to "Routing profiles",
     "Для опытных" to "For advanced users",

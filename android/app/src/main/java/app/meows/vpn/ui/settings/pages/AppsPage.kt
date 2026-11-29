@@ -58,6 +58,7 @@ fun AppsPage(vm: MeowsViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val chosen = remember { mutableStateListOf<String>().apply { addAll(vm.st.excludedApps()) } }
     var query by remember { mutableStateOf("") }
+    var mode by remember { mutableStateOf(vm.st.appsMode()) }
     val apps by produceState(emptyList<AppEntry>()) {
         value = withContext(Dispatchers.Default) {
             val pm = ctx.packageManager
@@ -80,19 +81,26 @@ fun AppsPage(vm: MeowsViewModel, onBack: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text(tr("Приложения без VPN")) },
+                title = { Text(tr("Приложения")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } },
             )
         },
         contentWindowInsets = WindowInsets(0),
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
-            OutlinedTextField(
-                query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true, placeholder = { Text(tr("Поиск приложения")) },
-                leadingIcon = { Icon(Icons.Rounded.Search, null) },
-            )
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
+        // Одна прокрутка на весь экран: режимы и поиск уезжают вверх вместе со списком, а не занимают экран неподвижно.
+        LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
+            item(key = "mode") { AppsModeChooser(vm, mode) { mode = it } }
+            if (mode != "off") {
+                if (mode == "only" && chosen.isEmpty()) item(key = "hint") {
+                    Text(tr("Список пуст — пока работает режим «Выбранные без VPN». Отметьте приложения, чтобы включить «VPN только для выбранных»."), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
+                item(key = "search") {
+                    OutlinedTextField(
+                        query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        singleLine = true, placeholder = { Text(tr("Поиск приложения")) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    )
+                }
                 items(shown, key = { it.pkg }) { a ->
                     val on = a.pkg in chosen
                     val icon by produceState<ImageBitmap?>(null, a.pkg) {

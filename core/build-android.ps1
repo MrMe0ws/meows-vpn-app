@@ -19,7 +19,7 @@ $ld = "-s -w -checklinkname=0"                 # -checklinkname=0: нужен wl
 
 # --- arm64: чистый Go, обёртка как есть (файлы с cgo исключаются автоматически)
 $libxk = "$Work\libxk"; New-Item -ItemType Directory -Force $libxk | Out-Null
-Get-ChildItem "$here\*.go" | Where-Object { $_.Name -ne "xk_test.go" } | Copy-Item -Destination $libxk -Force
+Get-ChildItem "$here\*.go" | Where-Object { $_.Name -notlike "*_test.go" } | Copy-Item -Destination $libxk -Force
 $env:CGO_ENABLED = "0"; $env:GOARCH = "arm64"; $env:CC = ""; $env:GOARM = ""
 New-Item -ItemType Directory -Force "$jni\arm64-v8a" | Out-Null
 Push-Location $Work
@@ -29,7 +29,7 @@ go build -trimpath -ldflags $ld -o $out64 ./libxk
 
 # --- остальные ABI: cgo; из обёртки убираем c-shared-часть (main.go, measure_cgo.go) и desktop_main.go (под тегом !android он и так исключён)
 $cg = "$Work\libxk_cgo"; if (Test-Path $cg) { [IO.Directory]::Delete($cg, $true) }; New-Item -ItemType Directory $cg | Out-Null
-Get-ChildItem "$here\*.go" | Where-Object { $_.Name -notin "main.go", "measure_cgo.go", "xk_test.go" } | Copy-Item -Destination $cg -Force
+Get-ChildItem "$here\*.go" | Where-Object { $_.Name -notin "main.go", "measure_cgo.go" -and $_.Name -notlike "*_test.go" } | Copy-Item -Destination $cg -Force
 $env:CGO_ENABLED = "1"
 $targets = @(
     @{ abi = "armeabi-v7a"; arch = "arm";   cc = "armv7a-linux-androideabi24-clang.cmd"; arm = "7" },

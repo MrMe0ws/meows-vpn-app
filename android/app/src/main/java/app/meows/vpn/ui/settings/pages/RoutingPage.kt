@@ -32,8 +32,14 @@ fun RoutingPage(vm: MeowsViewModel, onBack: () -> Unit, openApps: () -> Unit) {
                 vm.setFlag(XKStore.P_RU_APPS, it, reconnect = true)
             }
         }
-        SettingsGroup(footer = if (allVpn) offNote else tr("Выбранные приложения целиком работают без VPN.")) {
-            ValueRow(Icons.Rounded.Apps, tr("Приложения без VPN"), "${st.excludedApps().size}", onClick = openApps)
+        val mode = st.appsMode()
+        val appsFooter = when (mode) {
+            "off" -> tr("Список приложений не используется.")
+            "only" -> tr("Через VPN идут только выбранные приложения. Если список пуст, работает режим «Выбранные без VPN».")
+            else -> if (allVpn) offNote else tr("Выбранные приложения целиком работают без VPN.")
+        }
+        SettingsGroup(footer = appsFooter) {
+            ValueRow(Icons.Rounded.Apps, tr("Приложения"), summary = if (mode == "off") appsModeTitle(mode) else appsModeTitle(mode) + " · ${st.excludedApps().size}", onClick = openApps)
         }
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.meows.desktop.ConnState
+import app.meows.desktop.ui.components.SmoothImage
 import app.meows.desktop.ui.components.hand
 import app.meows.desktop.ui.Res
 
@@ -69,11 +70,12 @@ fun ConnectButton(state: ConnState, size: Dp, onClick: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(size * 0.09f).clip(CircleShape).background(plate), contentAlignment = Alignment.Center) {
             Crossfade(state == ConnState.Idle, label = "cat") { sleeping ->
                 if (sleeping) Box(Modifier.fillMaxSize()) {
-                    Image(Res.bitmap("sleep_cat.png"), tr("Кот спит — нажмите, чтобы подключиться"), Modifier.fillMaxSize().padding(size * 0.1f))
+                    // SmoothImage: заранее уменьшенная картинка — иначе на 2K кот и лапка «песочные» (ui/components/SmoothImage.kt)
+                    SmoothImage("sleep_cat.png", tr("Кот спит — нажмите, чтобы подключиться"), Modifier.fillMaxSize().padding(size * 0.1f))
                     SleepZzz(size, Modifier.align(Alignment.TopEnd).padding(top = size * 0.12f, end = size * 0.16f))
                 }
-                else Image(
-                    Res.bitmap("paw.png"), tr("Подключение"), Modifier.fillMaxSize().padding(size * 0.22f).scale(if (state == ConnState.Connected) pulse else 1f),
+                else SmoothImage(
+                    "paw.png", tr("Подключение"), Modifier.fillMaxSize().padding(size * 0.22f).scale(if (state == ConnState.Connected) pulse else 1f),
                     colorFilter = ColorFilter.tint(primary), alpha = if (state == ConnState.Connected) 1f else 0.45f + glow,
                 )
             }

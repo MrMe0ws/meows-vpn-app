@@ -10,7 +10,11 @@ type xkOpts struct {
 	BlockAds bool     `json:"blockAds"`
 	Cats     []string `json:"cats"`    // categories that bypass the VPN
 	Domains  []string `json:"domains"` // user sites that bypass the VPN
-	Apps     []string `json:"apps"`    // desktop: process names that bypass the VPN
+	Apps     []string `json:"apps"`    // desktop: имена процессов; что с ними делать — см. AppsMode
+	AppsMode string   `json:"appsMode"` // "bypass" (по умолчанию: apps идут мимо VPN) | "only" (через VPN идут только apps)
+	IpPref   string   `json:"ipPref"`   // "v4" (по умолчанию) | "v6" | "auto" — см. netopts.go
+	Fragment bool     `json:"fragment"` // фрагментация TLS ClientHello к серверу VPN (см. netopts.go)
+	KillSwitch bool   `json:"killSwitch"` // Windows TUN: блокировать всё, кроме локальной сети, вне туннеля (см. conf.go)
 	AllVpn   bool     `json:"allVpn"` // всё через VPN, кроме торрентов и локальной сети (см. allvpn.go)
 	Profile  string   `json:"profile"` // выбранный профиль маршрутизации (JSON формата Happ, см. profile.go); пусто — правила подписки
 	Lite     bool     `json:"lite"`
@@ -128,6 +132,11 @@ var alwaysDirectDomains = []any{
 }
 
 func addRouting(obj map[string]any, o xkOpts) {
+	addRoutingRules(obj, o)
+	applyNetOptions(obj, o)
+}
+
+func addRoutingRules(obj map[string]any, o xkOpts) {
 	outs, _ := obj["outbounds"].([]any)
 	direct, block, firstProxy := "", "", ""
 	for _, x := range outs {
@@ -222,14 +231,15 @@ func addRouting(obj map[string]any, o xkOpts) {
 	}
 	pre = append(pre, map[string]any{"type": "field", "ip": []any{"77.88.8.8/32"}, "outboundTag": direct})
 	// user choices: programs, own sites, categories -> direct
-	if len(o.Apps) > 0 {
-		apps := []any{}
-		for _, a := range o.Apps {
-			if a = strings.TrimSpace(a); a != "" {
-				apps = append(apps, a)
+	// appsMode=only: через VPN идут только программы из apps, всё остальное — напрямую (см. appsOnlyRules)
+	appsOnly := false
+	if apps := cleanApps(o.Apps); len(apps) > 0 {
+		if strings.EqualFold(strings.TrimSpace(o.AppsMode), "only") {
+			if len(proxyRule) > 0 {
+				appsOnly = true
+				pre = append(pre, appsOnlyRules(apps, o, direct, block, proxyRule)...)
 			}
-		}
-		if len(apps) > 0 {
+		} else {
 			pre = append(pre, map[string]any{"type": "field", "process": apps, "outboundTag": direct})
 		}
 	}
@@ -242,17 +252,19 @@ func addRouting(obj map[string]any, o xkOpts) {
 	for _, c := range o.Cats {
 		userDoms = append(userDoms, categoryDomains[c]...)
 	}
-	if len(userDoms) > 0 {
-		pre = append(pre, map[string]any{"type": "field", "domain": userDoms, "outboundTag": direct})
-	}
-	if o.BlockAds {
-		pre = append(pre, map[string]any{"type": "field", "domain": []any{"geosite:category-ads", "geosite:win-spy"}, "outboundTag": block})
-	}
-	if o.RuDirect {
-		pre = append(pre,
-			map[string]any{"type": "field", "domain": ruDirectDomains, "outboundTag": direct},
-			map[string]any{"type": "field", "ip": []any{"geoip:whitelist", "geoip:direct", "geoip:private"}, "outboundTag": direct},
-		)
+	if !appsOnly { // в режиме «только программы» остальные надстройки недостижимы: ниже идёт «всё → напрямую»
+		if len(userDoms) > 0 {
+			pre = append(pre, map[string]any{"type": "field", "domain": userDoms, "outboundTag": direct})
+		}
+		if o.BlockAds {
+			pre = append(pre, map[string]any{"type": "field", "domain": []any{"geosite:category-ads", "geosite:win-spy"}, "outboundTag": block})
+		}
+		if o.RuDirect {
+			pre = append(pre,
+				map[string]any{"type": "field", "domain": ruDirectDomains, "outboundTag": direct},
+				map[string]any{"type": "field", "ip": []any{"geoip:whitelist", "geoip:direct", "geoip:private"}, "outboundTag": direct},
+			)
+		}
 	}
 	rules, _ := routing["rules"].([]any)
 	routing["rules"] = append(pre, rules...)

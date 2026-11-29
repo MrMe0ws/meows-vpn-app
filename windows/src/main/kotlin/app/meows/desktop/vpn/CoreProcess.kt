@@ -21,8 +21,12 @@ class CoreProcess {
 
     val running: Boolean get() = proc?.isAlive == true
 
-    /** Запускает ядро и ждёт `XKOK` (до 20 с). [onExit] вызывается, если ядро завершилось не по нашей просьбе. */
-    fun start(sub: SubscriptionData, index: Int, opts: String, mode: String, onExit: (String?) -> Unit): Result<Unit> = runCatching {
+    /**
+     * Запускает ядро и ждёт `XKOK` ([timeoutSec] с; для TUN — 30: один только тайм-аут wintun при создании адаптера 15 с, и ядро
+     * успевает отдать настоящую ошибку, а не «Ядро не запустилось»). Ожидание длится столько лишь при сбое — при успехе `XKOK` приходит сразу.
+     * [onExit] вызывается, если ядро завершилось не по нашей просьбе.
+     */
+    fun start(sub: SubscriptionData, index: Int, opts: String, mode: String, timeoutSec: Long = 20, onExit: (String?) -> Unit): Result<Unit> = runCatching {
         stop()
         require(AppDirs.coreExe.exists()) { trf("Не найден meows-core.exe (%s)", AppDirs.coreExe) }
         syncGeo()
@@ -38,7 +42,7 @@ class CoreProcess {
             lines.put("\u0000EXIT")
         }
         val err = StringBuilder()
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSec)
         var ok = false
         while (System.nanoTime() < deadline) {
             val l = lines.poll(200, TimeUnit.MILLISECONDS) ?: continue
@@ -54,7 +58,8 @@ class CoreProcess {
                 if (l == "\u0000EXIT") break
                 if (tail.length < 300) tail.append(l).append(' ')
             }
-            if (!stopping) onExit(tail.toString().trim().ifBlank { null })
+            // proc === p: старый процесс, остановленный при новом запуске, не должен считаться «упавшим» (флаг stopping общий)
+            if (!stopping && proc === p) onExit(tail.toString().trim().ifBlank { null })
         }
     }
 

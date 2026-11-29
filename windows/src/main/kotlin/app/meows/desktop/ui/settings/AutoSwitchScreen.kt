@@ -1,5 +1,7 @@
 package app.meows.desktop.ui.settings
 
+import app.meows.desktop.ui.components.pageWidth
+
 import app.meows.desktop.i18n.tr
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -42,9 +44,9 @@ fun AutoSwitchScreen(app: AppModel, onBack: () -> Unit) {
     val marked = f.marked(servers)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { TopAppBar(title = { Text(tr("Автопереключение")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },
+        topBar = { TopAppBar(modifier = Modifier.pageWidth(), title = { Text(tr("Автопереключение")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).pageWidth()) {
             Group(tr("Автопереключение"), tr("Если сервер перестал отвечать, Meows подключится к другому рабочему. Выключите, если нужна конкретная страна.")) {
                 SwitchRow(tr("Автопереключение серверов"), null, app.autoSwitch, app::chooseAutoSwitch)
             }

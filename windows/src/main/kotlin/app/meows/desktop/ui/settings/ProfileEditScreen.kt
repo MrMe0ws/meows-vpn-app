@@ -1,5 +1,7 @@
 package app.meows.desktop.ui.settings
 
+import app.meows.desktop.ui.components.pageWidth
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -87,13 +89,14 @@ fun ProfileEditScreen(app: AppModel, id: String, onBack: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
+                modifier = Modifier.pageWidth(),
                 title = { Text(if (id == NEW_PROFILE) tr("Новый профиль") else if (viewOnly) tr("Профиль подписки") else tr("Изменить профиль")) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } },
                 actions = { if (!viewOnly) TextButton(onClick = ::save, modifier = Modifier.hand()) { Text(tr("Сохранить")) } },
             )
         },
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).pageWidth()) {
             if (viewOnly) { EditTitle(tr("Только просмотр")); EditCard { Text(tr("Это правила шаблона вашей подписки для выбранного сервера (у других серверов они могут отличаться). Править их нельзя, но можно скопировать в свой профиль."), style = MaterialTheme.typography.bodyMedium) } }
             EditTitle(tr("Основные"))
             EditCard {

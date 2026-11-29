@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.meows.vpn.MeowsViewModel
@@ -38,9 +39,13 @@ fun AdvancedPage(vm: MeowsViewModel, onBack: () -> Unit, openBypass: () -> Unit,
             SwitchRow(Icons.Rounded.Router, tr("Локальная сеть мимо VPN"), vm.flag(XKStore.P_LAN, true), tr("Роутер, принтеры, Chromecast"), busy = vm.isApplying(XKStore.P_LAN)) {
                 vm.setFlag(XKStore.P_LAN, it, reconnect = true)
             }
+            IpPrefRow(vm)
+            SwitchRow(Icons.Rounded.Tune, tr("Фрагментация"), vm.flag(XKStore.P_FRAGMENT, false), tr("Делит начало соединения с сервером на части — помогает, если провайдер мешает подключиться. Может немного замедлить подключение."), busy = vm.isApplying(XKStore.P_FRAGMENT)) {
+                vm.setFlag(XKStore.P_FRAGMENT, it, reconnect = true)
+            }
             ValueRow(Icons.Rounded.Shield, tr("Защита от обрыва VPN"), summary = tr("VPN включается сам и не даёт трафику уйти открыто при обрыве")) {
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) }
-                vm.toast = tr("Нажмите ⚙ рядом с Meows → «Постоянная VPN»")
+                vm.toast = tr("Нажмите ⚙ рядом с Meows → «Постоянная VPN» и «Блокировать соединения без VPN»")
             }
         }
     }

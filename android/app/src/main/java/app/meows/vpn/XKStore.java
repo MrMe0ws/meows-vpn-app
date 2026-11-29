@@ -46,6 +46,9 @@ public final class XKStore {
     public static final String P_REMIND = "remind";        // default true
     public static final String P_AUTOSWITCH = "autoswitch"; // default true: сменить сервер, если текущий перестал отвечать
     public static final String P_EXCLUDED = "excludedApps";
+    public static final String P_APPS_MODE = "appsMode";   // "off" | "bypass" (по умолчанию) | "only": как применять список excludedApps
+    public static final String P_IP_PREF = "ipPref";       // "v4" (по умолчанию) | "v6" | "auto"
+    public static final String P_FRAGMENT = "fragment";    // default false: фрагментация TLS ClientHello к серверу
     public static final String P_CATS = "bypassCats";
     public static final String P_SITES = "bypassSites";
     public static final String P_PING_MODE = "pingMode";      // 0 real (through the server), 1 TCP
@@ -197,6 +200,20 @@ public final class XKStore {
     public Set<String> excludedApps() { return new HashSet<>(sp.getStringSet(P_EXCLUDED, new HashSet<String>())); }
     public void setExcludedApps(Set<String> s) { sp.edit().putStringSet(P_EXCLUDED, s).apply(); }
 
+    /** Режим списка приложений: "off" — игнорировать список, "bypass" — выбранные мимо VPN, "only" — VPN только для выбранных. */
+    public String appsMode() {
+        String m = sp.getString(P_APPS_MODE, "bypass");
+        return ("off".equals(m) || "only".equals(m)) ? m : "bypass";
+    }
+    /** «Только выбранные», но список пуст: работаем как «bypass», иначе VPN бесполезен. */
+    public boolean appsOnlyActive() { return "only".equals(appsMode()) && !excludedApps().isEmpty(); }
+    /** Предпочтительный тип IP для ядра: "v4" | "v6" | "auto". */
+    public String ipPref() {
+        String m = sp.getString(P_IP_PREF, "v4");
+        return ("v6".equals(m) || "auto".equals(m)) ? m : "v4";
+    }
+    public boolean fragment() { return sp.getBoolean(P_FRAGMENT, false); }
+
     // ---------- headers ----------
     private JSONObject headers() {
         try { return new JSONObject(sp.getString(k("headers"), "{}")); } catch (Exception e) { return new JSONObject(); }
@@ -252,6 +269,8 @@ public final class XKStore {
             o.put("blockAds", blockAds());
             o.put("allVpn", allVpn());
             o.put("noVV", true);
+            o.put("ipPref", ipPref());
+            o.put("fragment", fragment());
             o.put("profile", app.meows.vpn.routing.RoutingProfiles.INSTANCE.selectedJson(this));
             o.put("cats", new JSONArray(bypassCats()));
             o.put("domains", new JSONArray(bypassSites()));
