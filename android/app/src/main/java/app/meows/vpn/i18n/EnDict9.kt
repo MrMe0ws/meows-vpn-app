@@ -123,4 +123,11 @@ internal val enDict9 = mapOf(
     "Список приложений не используется." to "The app list is not used.",
     "Через VPN идут только выбранные приложения. Если список пуст, работает режим «Выбранные без VPN»." to
         "Only the selected apps go through the VPN. If the list is empty, “Selected apps bypass VPN” is used.",
+    "Диагностика" to "Diagnostics",
+    "События VPN, ядра и подписки" to "VPN, core and subscription events",
+    "Если что-то не работает, скопируйте логи и отправьте в поддержку. Ссылка подписки в логи не попадает." to
+        "If something doesn't work, copy the logs and send them to support. The subscription link is never written to the logs.",
+    "Поделиться" to "Share",
+    "Логи скопированы" to "Logs copied",
+    "Пока пусто. Здесь появятся события подключения, подписки и ядра." to "Nothing yet. Connection, subscription and core events will appear here.",
 )

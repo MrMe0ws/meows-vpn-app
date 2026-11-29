@@ -35,7 +35,7 @@ import app.meows.desktop.ui.components.IconButton
 /** «Для опытных»: настройки, меняющие работу сети. По умолчанию трогать не нужно. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdvancedScreen(app: AppModel, openProfiles: () -> Unit, openApps: () -> Unit, onBack: () -> Unit) {
+fun AdvancedScreen(app: AppModel, openProfiles: () -> Unit, openApps: () -> Unit, openInbounds: () -> Unit, onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = { TopAppBar(modifier = Modifier.pageWidth(), title = { Text(tr("Для опытных")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },
@@ -49,6 +49,7 @@ fun AdvancedScreen(app: AppModel, openProfiles: () -> Unit, openApps: () -> Unit
                 IpPrefRow(app)
                 SwitchRow(tr("Фрагментация"), tr("Делит начало соединения с сервером на части — помогает, если провайдер мешает подключиться. Может немного замедлить подключение."), app.net.fragment, app.net::chooseFragment)
                 NavRow(tr("Прокси для приложений"), appsSummary(app), openApps)
+                NavRow(tr("Локальный прокси (Inbounds)"), inboundsSummary(app), openInbounds)
             }
         }
     }

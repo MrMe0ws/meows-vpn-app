@@ -97,6 +97,7 @@ public class XKVpnService extends VpnService {
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n0, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, n0);
         broadcast(CONNECTING);
+        app.meows.vpn.log.AppLog.add("VPN", "Подключение: запуск сервиса");
         lastError = null;
         new Thread(new Runnable() { public void run() { startVpn(); } }, "xk-start").start();
         return START_STICKY;
@@ -192,6 +193,12 @@ public class XKVpnService extends VpnService {
         try { MobileBypass.evaluate(this); } catch (Exception ignored) { }   // на мобильной сети — сразу сервер обхода (до чтения выбранного сервера)
         XKStore st = XKStore.get(this);
         try {
+            if (st.hasSubscription()) {
+                java.util.List<XKStore.Server> sl = st.servers();
+                int si = st.index();
+                app.meows.vpn.log.AppLog.add("VPN", "Сервер: " + (si >= 0 && si < sl.size() ? sl.get(si).title : "?") + " (" + (si + 1) + " из " + sl.size() + ")"
+                        + ", LAN мимо VPN: " + st.flag(XKStore.P_LAN, true) + ", тип IP: " + st.ipPref() + ", фрагментация: " + st.flag(XKStore.P_FRAGMENT, false));
+            }
             if (!st.hasSubscription()) throw new Exception(Lang.tr("Нет подписки. Добавьте ссылку в приложении."));
             // geo files
             File assetDir = new File(getFilesDir(), "geo");
@@ -230,6 +237,7 @@ public class XKVpnService extends VpnService {
             ProcessBuilder pb = new ProcessBuilder(exe, cf.getAbsolutePath(), assetDir.getAbsolutePath(), sock);
             pb.redirectErrorStream(true);
             proc = pb.start();
+            app.meows.vpn.log.AppLog.add("VPN", "Ядро запущено, ждём ответа");
 
             // hand the TUN fd to the core
             final FileDescriptor fd = tun.getFileDescriptor();
@@ -250,6 +258,7 @@ public class XKVpnService extends VpnService {
             BufferedReader r = new BufferedReader(new InputStreamReader(proc.getInputStream(), "UTF-8"));
             String line; boolean ok = false; StringBuilder err = new StringBuilder();
             while ((line = r.readLine()) != null) {
+                app.meows.vpn.log.AppLog.addCore(line);
                 if (line.startsWith("XKOK")) { ok = true; break; }
                 if (line.startsWith("XKERR")) err.append(line.substring(5).trim());
             }
@@ -257,16 +266,18 @@ public class XKVpnService extends VpnService {
             connectedAt = System.currentTimeMillis();
             app.meows.vpn.stats.StatsFeed.reset();
             broadcast(CONNECTED);
+            app.meows.vpn.log.AppLog.add("VPN", "Подключено");
             ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, notification(Lang.tr("Подключено")));
             startWatchdog();
             startBypassWatcher();
             // keep draining output; if the core dies, stop
             final BufferedReader fr = r;
             new Thread(new Runnable() { public void run() {
-                try { String ln; while ((ln = fr.readLine()) != null) { app.meows.vpn.stats.StatsFeed.accept(ln); } } catch (Exception ignored) { }
+                try { String ln; while ((ln = fr.readLine()) != null) { if (!app.meows.vpn.stats.StatsFeed.accept(ln)) app.meows.vpn.log.AppLog.addCore(ln); } } catch (Exception ignored) { }
                 if (!stopping) stopVpn(Lang.tr("Ядро VPN остановилось"));
             }}).start();
         } catch (Exception e) {
+            app.meows.vpn.log.AppLog.add("VPN", "Ошибка подключения: " + e.getMessage());
             stopVpn(e.getMessage());
         }
     }
@@ -335,6 +346,7 @@ public class XKVpnService extends VpnService {
                 String from = cur < list.size() ? list.get(cur).title : Lang.tr("Сервер");
                 String to = list.get(best).title;
                 st.setIndex(best);
+                app.meows.vpn.log.AppLog.add("VPN", "Автопереключение: «" + from + "» не отвечал, переходим на «" + to + "» (" + bestMs + " мс)");
                 notifySwitch(from, to);
                 restartTunnel();
                 return;                                          // новый сторож запустится после подключения
@@ -385,6 +397,7 @@ public class XKVpnService extends VpnService {
 
     /** Перезапуск туннеля на новый сервер без остановки сервиса (иначе Android может не дать запустить его из фона). */
     private void restartTunnel() {
+        app.meows.vpn.log.AppLog.add("VPN", "Перезапуск туннеля");
         stopBypassWatcher();
         synchronized (this) {
             stopping = true;
@@ -401,6 +414,7 @@ public class XKVpnService extends VpnService {
     /** Пауза: снимаем туннель и ядро, но сервис и уведомление остаются — можно продолжить одной кнопкой. */
     private synchronized void pauseVpn() {
         if (state != CONNECTED) return;
+        app.meows.vpn.log.AppLog.add("VPN", "Пауза");
         paused = true; stopping = true;
         stopWatchdog(); stopBypassWatcher();
         if (proc != null) { try { proc.destroy(); } catch (Exception ignored) { } proc = null; }
@@ -415,6 +429,7 @@ public class XKVpnService extends VpnService {
         paused = false;
         stopping = true;
         stopWatchdog(); stopBypassWatcher();
+        app.meows.vpn.log.AppLog.add("VPN", error != null ? "Отключено: " + error : "Отключено");
         if (error != null) lastError = error;
         if (proc != null) { try { proc.destroy(); } catch (Exception ignored) { } proc = null; }
         if (tun != null) { try { tun.close(); } catch (Exception ignored) { } tun = null; }

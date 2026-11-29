@@ -29,6 +29,7 @@ import app.meows.desktop.vpn.CoreProcess
 import app.meows.desktop.vpn.FailoverWatch
 import app.meows.desktop.vpn.KillSwitch
 import app.meows.desktop.vpn.TunClean
+import app.meows.desktop.vpn.Inbounds
 import app.meows.desktop.vpn.NetOptions
 import app.meows.desktop.vpn.PingRunner
 import app.meows.desktop.vpn.Probe
@@ -93,12 +94,14 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     var autoSwitch by mutableStateOf(settings.bool("autoSwitch", true))   // сменить сервер, если текущий перестал отвечать
     /** Тип IP, фрагментация, kill switch, прокси для приложений (vpn/NetOptions.kt). */
     val net = NetOptions(settings) { if (state != ConnState.Idle) reconnect() }
+    /** Порты локального прокси режима «Системный прокси» (vpn/Inbounds.kt). */
+    val inbounds = Inbounds(settings) { if (state != ConnState.Idle && mode == VpnMode.Proxy) reconnect() }
     val switchFilter = SwitchFilter(settings)                              // на какие серверы можно переключаться
     var remind by mutableStateOf(settings.bool("remind", true))         // напоминания о сроке и трафике
     var notifier: ((String, String, String?) -> Unit)? = null             // всплывающее уведомление (ставит трей)
     private val switchTimes = ArrayDeque<Long>()
     private val watch = FailoverWatch(scope, { autoSwitch }, { state == ConnState.Connected },
-        { Probe.viaVpn(if (mode == VpnMode.Proxy) CoreProcess.HTTP_PORT else null) }) { failover() }
+        { Probe.viaVpn(if (mode == VpnMode.Proxy) inbounds.http else null) }) { failover() }
     /**
      * Поколение подключения: connect/disconnect/reconnect/выход увеличивают его, и устаревшая цепочка попыток молча заканчивается.
      * Объявлено ДО init: init может сразу вызвать connect() («Подключаться при запуске»), а поля Kotlin создаются по порядку.
@@ -232,10 +235,10 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
         var shown = false
         while (true) {
             attempt++
-            val r = core.start(s, selected, opts(), m.key, timeoutSec = if (tun) 30L else 20L) { tail -> onCoreExit(tail, my, guarded) }
+            val r = core.start(s, selected, opts(), m.key, timeoutSec = if (tun) 30L else 20L, socksPort = inbounds.socks, httpPort = inbounds.http) { tail -> onCoreExit(tail, my, guarded) }
             if (gen.get() != my) { if (r.isSuccess) core.stop(); return }
             if (r.isSuccess) {
-                if (m == VpnMode.Proxy) runCatching { proxy.enable(CoreProcess.HTTP_PORT) }.onFailure { error = tr("Системный прокси") to (it.message ?: tr("Не удалось включить")) }
+                if (m == VpnMode.Proxy) runCatching { proxy.enable(inbounds.http) }.onFailure { error = tr("Системный прокси") to (it.message ?: tr("Не удалось включить")) }
                 else if (shown) error = null
                 connectedAt = System.currentTimeMillis(); state = ConnState.Connected; AppLog.add("VPN", "Подключено"); watch.start()
                 return

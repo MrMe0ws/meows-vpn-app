@@ -31,6 +31,7 @@ import app.meows.vpn.ui.settings.pages.PingPage
 import app.meows.vpn.ui.settings.pages.ProfileEditPage
 import app.meows.vpn.ui.settings.pages.RoutingPage
 import app.meows.vpn.ui.settings.pages.RoutingProfilesPage
+import app.meows.vpn.ui.settings.pages.LogsPage
 import app.meows.vpn.ui.settings.pages.StatsPage
 import app.meows.vpn.ui.settings.pages.SubscriptionPage
 import app.meows.vpn.ui.settings.pages.UpdatesPage
@@ -40,7 +41,7 @@ import app.meows.vpn.ui.settings.pages.UrlSchemesPage
 enum class SettingsPage(val parent: SettingsPage?, val depth: Int) {
     Home(null, 0),
     Appearance(Home, 1), Language(Home, 1), Routing(Home, 1), Subscription(Home, 1), Connection(Home, 1), Ping(Home, 1), Updates(Home, 1), About(Home, 1), Stats(Home, 1), Advanced(Home, 1), UrlSchemes(About, 2),
-    Bypass(Advanced, 2), Apps(Routing, 2), Profiles(Advanced, 2), ProfileEdit(Profiles, 3), AutoSwitch(Connection, 2), MobileBypass(Connection, 2), AppIcon(Appearance, 2),
+    Bypass(Advanced, 2), Logs(Advanced, 2), Apps(Routing, 2), Profiles(Advanced, 2), ProfileEdit(Profiles, 3), AutoSwitch(Connection, 2), MobileBypass(Connection, 2), AppIcon(Appearance, 2),
 }
 
 /**
@@ -78,7 +79,7 @@ fun SettingsScreen(vm: MeowsViewModel, onBack: () -> Unit) {
                 SettingsPage.AppIcon -> AppIconPage(back)
                 SettingsPage.Language -> LanguagePage(vm, back)
                 SettingsPage.Routing -> RoutingPage(vm, back, openApps = { go(SettingsPage.Apps) })
-                SettingsPage.Advanced -> AdvancedPage(vm, back, openBypass = { go(SettingsPage.Bypass) }, openProfiles = { go(SettingsPage.Profiles) })
+                SettingsPage.Advanced -> AdvancedPage(vm, back, openBypass = { go(SettingsPage.Bypass) }, openProfiles = { go(SettingsPage.Profiles) }, openLogs = { go(SettingsPage.Logs) })
                 SettingsPage.Subscription -> SubscriptionPage(vm, back)
                 SettingsPage.Connection -> ConnectionPage(vm, back, openAutoSwitch = { go(SettingsPage.AutoSwitch) }, openMobileBypass = { go(SettingsPage.MobileBypass) })
                 SettingsPage.AutoSwitch -> AutoSwitchPage(vm, back)
@@ -88,6 +89,7 @@ fun SettingsScreen(vm: MeowsViewModel, onBack: () -> Unit) {
                 SettingsPage.Updates -> UpdatesPage(vm, back)
                 SettingsPage.About -> AboutPage(vm, back, openUrlSchemes = { go(SettingsPage.UrlSchemes) })
                 SettingsPage.Stats -> StatsPage(vm, back)
+                SettingsPage.Logs -> LogsPage(vm, back)
                 SettingsPage.Bypass -> BypassPage(vm, back)
                 SettingsPage.Apps -> AppsPage(vm, back)
                 SettingsPage.Profiles -> RoutingProfilesPage(vm, back, openEdit = { editId = it; go(SettingsPage.ProfileEdit) })

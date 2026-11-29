@@ -261,6 +261,7 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
     /** Переподключить VPN, если он включён. [applyKey] — настройка, ради которой это делаем: её строка покажет «Применяем…», а в конце придёт сообщение. */
     fun reconnectIfNeeded(applyKey: String? = null) {
         if (XKVpnService.state == XKVpnService.IDLE) return
+        app.meows.vpn.log.AppLog.add("VPN", "Настройка изменена" + (applyKey?.let { " ($it)" } ?: "") + ": переподключаем VPN")
         if (applyKey != null) {
             applyingKey = applyKey; applyPhase = 1
             handler.removeCallbacksAndMessages(APPLY_TOKEN)

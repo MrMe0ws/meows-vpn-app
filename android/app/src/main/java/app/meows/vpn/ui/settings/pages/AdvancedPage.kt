@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -21,7 +22,7 @@ import app.meows.vpn.ui.settings.ValueRow
 
 /** «Для опытных»: настройки, которые меняют работу сети и требуют понимания, что это такое. По умолчанию трогать не нужно. */
 @Composable
-fun AdvancedPage(vm: MeowsViewModel, onBack: () -> Unit, openBypass: () -> Unit, openProfiles: () -> Unit) {
+fun AdvancedPage(vm: MeowsViewModel, onBack: () -> Unit, openBypass: () -> Unit, openProfiles: () -> Unit, openLogs: () -> Unit) {
     val ctx = LocalContext.current
     val st = vm.st
     vm.rev
@@ -47,6 +48,9 @@ fun AdvancedPage(vm: MeowsViewModel, onBack: () -> Unit, openBypass: () -> Unit,
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS)) }
                 vm.toast = tr("Нажмите ⚙ рядом с Meows → «Постоянная VPN» и «Блокировать соединения без VPN»")
             }
+        }
+        SettingsGroup(title = tr("Диагностика"), footer = tr("Если что-то не работает, скопируйте логи и отправьте в поддержку. Ссылка подписки в логи не попадает.")) {
+            ValueRow(Icons.Rounded.Terminal, tr("Логи"), summary = tr("События VPN, ядра и подписки"), onClick = openLogs)
         }
     }
 }

@@ -14,6 +14,7 @@ import kotlin.concurrent.thread
 
 /** Ядро Xray (meows-core.exe) как дочерний процесс: режим proxy — локальные SOCKS5/HTTP на 127.0.0.1, режим tun — адаптер wintun (процесс наследует права администратора). */
 class CoreProcess {
+    /** Порты по умолчанию; текущие — в [Inbounds]. */
     companion object { const val SOCKS_PORT = 10808; const val HTTP_PORT = 10809 }
 
     @Volatile private var proc: Process? = null
@@ -26,12 +27,12 @@ class CoreProcess {
      * успевает отдать настоящую ошибку, а не «Ядро не запустилось»). Ожидание длится столько лишь при сбое — при успехе `XKOK` приходит сразу.
      * [onExit] вызывается, если ядро завершилось не по нашей просьбе.
      */
-    fun start(sub: SubscriptionData, index: Int, opts: String, mode: String, timeoutSec: Long = 20, onExit: (String?) -> Unit): Result<Unit> = runCatching {
+    fun start(sub: SubscriptionData, index: Int, opts: String, mode: String, timeoutSec: Long = 20, socksPort: Int = SOCKS_PORT, httpPort: Int = HTTP_PORT, onExit: (String?) -> Unit): Result<Unit> = runCatching {
         stop()
         require(AppDirs.coreExe.exists()) { trf("Не найден meows-core.exe (%s)", AppDirs.coreExe) }
         syncGeo()
         val cfg = JSONObject().put("sub", sub.body).put("index", index).put("opts", opts)
-            .put("socksPort", SOCKS_PORT).put("httpPort", HTTP_PORT).put("mode", mode).put("traffic", true)
+            .put("socksPort", socksPort).put("httpPort", httpPort).put("mode", mode).put("traffic", true)
         val f = AppDirs.file("core.json").apply { writeText(cfg.toString()) }
         stopping = false
         val p = ProcessBuilder(AppDirs.coreExe.absolutePath, f.absolutePath, AppDirs.geo.absolutePath).redirectErrorStream(true).start()

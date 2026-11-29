@@ -132,13 +132,15 @@ fun SettingsScreen(app: AppModel, onBack: () -> Unit) {
     var profilesOpen by remember { mutableStateOf(false) }
     var advancedOpen by remember { mutableStateOf(false) }
     var appsOpen by remember { mutableStateOf(false) }
+    var inboundsOpen by remember { mutableStateOf(false) }
     var editProfile by remember { mutableStateOf<String?>(null) }   // id профиля маршрутизации в редакторе
     val scroll = rememberScrollState()   // создаётся до раннего return: иначе уход в подстраницу сбрасывает прокрутку
     if (autoSwitchOpen) { AutoSwitchScreen(app) { autoSwitchOpen = false }; return }
     editProfile?.let { ProfileEditScreen(app, it) { editProfile = null }; return }
     if (profilesOpen) { ProfilesScreen(app, { profilesOpen = false }) { editProfile = it }; return }
     if (appsOpen) { AppsScreen(app) { appsOpen = false }; return }
-    if (advancedOpen) { AdvancedScreen(app, { profilesOpen = true }, { appsOpen = true }) { advancedOpen = false }; return }
+    if (inboundsOpen) { InboundsScreen(app) { inboundsOpen = false }; return }
+    if (advancedOpen) { AdvancedScreen(app, { profilesOpen = true }, { appsOpen = true }, { inboundsOpen = true }) { advancedOpen = false }; return }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = { TopAppBar(modifier = Modifier.pageWidth(), title = { Text(tr("Настройки")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },

@@ -523,6 +523,8 @@ public final class XKStore {
             }
             final String fe = err;
             main.post(new Runnable() { public void run() {
+                String shown = fe == null ? null : fe.split("[\\r\\n]")[0];   // без деталей исключения: в них может быть адрес
+                app.meows.vpn.log.AppLog.add("SUB", fe == null ? "Подписка обновлена, серверов: " + servers().size() : "Не удалось обновить: " + shown);
                 if (fe == null) { scheduleReminders(); XKReceiver.checkTraffic(ctx, XKStore.this); }
                 cb.done(fe);
             }});

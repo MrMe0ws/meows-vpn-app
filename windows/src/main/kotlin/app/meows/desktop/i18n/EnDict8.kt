@@ -152,4 +152,15 @@ internal val enDict8 = mapOf(
     "Только просмотр" to "View only",
     "Это правила шаблона вашей подписки для выбранного сервера (у других серверов они могут отличаться). Править их нельзя, но можно скопировать в свой профиль." to
         "These are the rules of your subscription's template for the selected server (other servers may differ). You can't edit them, but you can copy them into your own profile.",
+    "Локальный прокси (Inbounds)" to "Local proxy (Inbounds)",
+    "SOCKS %d · HTTP %d" to "SOCKS %d · HTTP %d",
+    "Порты" to "Ports",
+    "Порт SOCKS5" to "SOCKS5 port",
+    "Порт HTTP" to "HTTP port",
+    "Сохранить" to "Save",
+    "Сбросить" to "Reset",
+    "Порты используются только в режиме «Системный прокси». Смените их, если порт уже занят другой программой (например, другим VPN-клиентом). Программам, которым нужна ручная настройка прокси, укажите адрес 127.0.0.1 и порт отсюда. Прокси слушает только этот компьютер. При смене порта соединение переподключится." to
+        "The ports are used only in “System proxy” mode. Change them if a port is already taken by another program (for example, another VPN client). For programs that need manual proxy setup, use address 127.0.0.1 and the port from here. The proxy listens on this computer only. The connection will reconnect when a port changes.",
+    "Порт — целое число от 1024 до 65535." to "A port is a whole number from 1024 to 65535.",
+    "Порты SOCKS5 и HTTP должны различаться." to "The SOCKS5 and HTTP ports must differ.",
 )

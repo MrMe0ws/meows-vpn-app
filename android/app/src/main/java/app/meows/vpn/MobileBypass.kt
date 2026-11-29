@@ -1,5 +1,6 @@
 package app.meows.vpn
 
+import app.meows.vpn.log.AppLog
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -115,6 +116,7 @@ object MobileBypass {
         val sp = prefs(ctx)
         if (sp.getString(P_PREV, null) == null && cur != null) sp.edit().putString(P_PREV, cur.key).apply()
         XKStore.activate(ctx, target.store.id()); target.store.setIndex(target.index)
+        AppLog.add("VPN", "Мобильная сеть: переключились на сервер обхода «${target.server.title}»")
         return Change(target.server.title, back = false)
     }
 
@@ -131,6 +133,7 @@ object MobileBypass {
         val now = XKStore.get(ctx)
         if (now.id() == slot && now.index() == idx) return null
         XKStore.activate(ctx, slot); st.setIndex(idx)
+        AppLog.add("VPN", "Wi-Fi: вернули прежний сервер «$title»")
         return Change(title, back = true)
     }
 
