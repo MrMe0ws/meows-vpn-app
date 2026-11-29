@@ -28,6 +28,7 @@
 | Собрать, подписать, выпустить релиз | `docs/build.md`, `docs/release.md` |
 | Язык интерфейса (ru/en/авто), как добавлять строки | `docs/features/localization.md` |
 | Тип IP (IPv4/IPv6), фрагментация, прокси для приложений, kill switch (опции ядра, `guard`/`tunclean`) | `docs/features/net-options.md` |
+| Логи и журнал трафика (Android; Windows — `docs/windows/overview.md`) | `docs/features/logs.md` |
 | Что делать дальше | `docs/roadmap.md` |
 | Устройство репозитория, iOS | `docs/platforms.md` |
 | **Какие бывают сборки** (GitHub-APK / Play / Windows) — читать перед правками | `docs/editions.md` |

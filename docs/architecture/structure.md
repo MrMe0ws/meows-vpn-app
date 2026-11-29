@@ -22,8 +22,10 @@ ui/home/         HomeScreen.kt (сборка экрана), HomeToolbar.kt (ни
 ui/settings/     SettingsScreen.kt (роутер страниц, enum SettingsPage), SettingsHome.kt (список разделов),
                  SettingsComponents.kt (SettingsGroup, SwitchRow, ValueRow, PickRow, ChoiceDialog, каркас страницы)
 ui/settings/pages/  AppearancePage, RoutingPage, SubscriptionPage, ConnectionPage, PingPage,
-                    UpdatesPage, AboutPage, BypassPage, AppsPage — по одному файлу на раздел
+                    UpdatesPage, AboutPage, BypassPage, AppsPage (+AppsModeChooser), AdvancedPage (+IpPrefRow),
+                    LogsPage (+TrafficRow) — по одному файлу на раздел
 ui/update/       UpdateDialog.kt
+log/             AppLog.kt (журнал событий), TrafficLog/TrafficParser/HostNames/ReverseDns/LocalAddress/TrafficLine — вкладка «Трафик» (features/logs.md)
 shop/            ShopLinks.kt (кабинет/поддержка/срок), Diagnostics.kt (отчёт для поддержки)
 update/          AppLinks.kt (ссылки/репозиторий), ReleaseInfo.kt (+UpdateState), Version.kt,
                  UpdateChecker.kt (GitHub API), UpdateInstaller.kt (загрузка/установка), UpdateController.kt

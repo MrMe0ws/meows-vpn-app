@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import app.meows.desktop.ui.components.FilledTonalButton
 import app.meows.desktop.ui.components.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -50,14 +52,16 @@ fun LogsScreen() {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(tr("Логи"), Modifier.padding(start = 8.dp, top = 20.dp, bottom = 12.dp), style = MaterialTheme.typography.headlineMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            filters().forEach { (title, t) -> FilterChip(selected = tag == t, onClick = { tag = t }, label = { Text(title) }) }
-            if (showTraffic) FilterChip(selected = showLocal, onClick = { showLocal = !showLocal }, label = { Text(tr("Локальная сеть")) })
-            Spacer(Modifier.weight(1f))
+            // Фильтры берут оставшееся место и прокручиваются вбок; кнопки справа никогда не сжимаются (раньше «Очистить» ломалась по буквам).
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                filters().forEach { (title, t) -> FilterChip(selected = tag == t, onClick = { tag = t }, label = { Text(title, softWrap = false) }) }
+                if (showTraffic) FilterChip(selected = showLocal, onClick = { showLocal = !showLocal }, label = { Text(tr("Локальная сеть"), softWrap = false) })
+            }
             FilledTonalButton(
                 onClick = { copyText(if (showTraffic) traffic.joinToString("\n") { AppLog.format(it) } else shown.joinToString("\n") { AppLog.format(it) }) },
                 enabled = shown.isNotEmpty() || traffic.isNotEmpty() && showTraffic,
-            ) { Text(tr("Скопировать")) }
-            OutlinedButton(onClick = AppLog::clear, enabled = shown.isNotEmpty() || traffic.isNotEmpty()) { Text(tr("Очистить")) }
+            ) { Text(tr("Скопировать"), softWrap = false) }
+            OutlinedButton(onClick = AppLog::clear, enabled = shown.isNotEmpty() || traffic.isNotEmpty()) { Text(tr("Очистить"), softWrap = false) }
         }
         Spacer(Modifier.height(12.dp))
         Surface(Modifier.fillMaxSize().padding(bottom = 16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
