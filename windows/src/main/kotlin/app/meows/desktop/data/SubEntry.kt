@@ -10,16 +10,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Одна подписка в списке: данные от панели, выбранный в ней сервер, закрепление, результаты пинга и «занята ли сейчас». */
-class SubEntry(val id: Int, data: SubscriptionData, selected: Int = 0, pinned: Boolean = false) {
+class SubEntry(val id: Int, data: SubscriptionData, selected: Int = 0, pinned: Boolean = false, hidden: Boolean = false) {
     var data by mutableStateOf(data)
     var selected by mutableIntStateOf(selected)
     var pinned by mutableStateOf(pinned)
+    /** «Скрытая» подписка (добавлена зашифрованной ссылкой meows://crypt/…): ссылку и конфигурации серверов не показываем. */
+    var hidden by mutableStateOf(hidden)
     val pings = mutableStateMapOf<Int, Int>()
     val pingBusy = mutableStateListOf<Int>()     // серверы, у которых сейчас идёт пинг по одному
     var refreshing by mutableStateOf(false)
     var pinging by mutableStateOf(false)
 
-    fun toJson(): JSONObject = JSONObject().put("id", id).put("sub", data.toJson()).put("selected", selected).put("pinned", pinned)
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("sub", data.toJson()).put("selected", selected).put("pinned", pinned).put("hidden", hidden)
 
     companion object {
         /** Список из settings.json; прежний формат (одна подписка в ключах `sub` и `selected`) переносится без потерь. */
@@ -30,7 +32,7 @@ class SubEntry(val id: Int, data: SubscriptionData, selected: Int = 0, pinned: B
                 for (i in 0 until arr.length()) {
                     val j = arr.getJSONObject(i)
                     val d = SubscriptionData.fromJson(j.getJSONObject("sub").toString()) ?: continue
-                    out += SubEntry(j.getInt("id"), d, j.optInt("selected", 0), j.optBoolean("pinned", false))
+                    out += SubEntry(j.getInt("id"), d, j.optInt("selected", 0), j.optBoolean("pinned", false), j.optBoolean("hidden", false))
                 }
             }
             if (out.isEmpty()) SubscriptionData.fromJson(store.str("sub"))?.let { out += SubEntry(1, it, store.int("selected", 0)) }

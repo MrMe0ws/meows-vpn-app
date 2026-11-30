@@ -102,7 +102,7 @@ fun HomeScreen(vm: MeowsViewModel, onToggle: () -> Unit, openSettings: () -> Uni
                         ServerRow(
                             server = s, selected = vm.isActive(store) && i == store.index(), last = i == list.lastIndex,
                             ping = vm.pingOf(i, store), pinging = vm.isPingingOne(store, i),
-                            onSelect = { vm.select(store, i) }, onPing = { vm.pingOne(i, store) }, onConfig = { configOf = store to i },
+                            onSelect = { vm.select(store, i) }, onPing = { vm.pingOne(i, store) }, onConfig = if (store.isHidden()) null else ({ configOf = store to i }),
                         )
                     }
                 }

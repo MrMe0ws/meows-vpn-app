@@ -368,7 +368,12 @@ public final class XKStore {
         return sb.toString();
     }
 
+    /** «Скрытая» подписка (добавлена зашифрованной ссылкой meows://crypt/…): ссылку и конфигурации серверов не показываем и не отдаём. */
+    public boolean isHidden() { return sp.getBoolean(k("hidden"), false); }
+    public void setHidden(boolean v) { sp.edit().putBoolean(k("hidden"), v).apply(); }
+
     public String prettyConfig(int i) {
+        if (isHidden()) return "{}";
         try {
             JSONObject o = configs().optJSONObject(i);
             return o == null ? "{}" : o.toString(2).replace("\\/", "/");
@@ -535,7 +540,7 @@ public final class XKStore {
     }
 
     public void clear() {
-        sp.edit().remove(k("url")).remove(k("body")).remove(k("headers")).remove(k("updated")).remove(k("index")).remove(k("pinned")).apply();
+        sp.edit().remove(k("url")).remove(k("body")).remove(k("headers")).remove(k("updated")).remove(k("index")).remove(k("pinned")).remove(k("hidden")).apply();
         synchronized (this) { servers = null; }
         pings.clear();
         scheduleReminders();

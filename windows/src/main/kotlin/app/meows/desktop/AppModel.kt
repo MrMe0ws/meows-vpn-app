@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.meows.desktop.data.CryptLink
 import app.meows.desktop.data.LaunchLog
 import app.meows.desktop.data.LinkNormalizer
 import app.meows.desktop.data.SettingsStore
@@ -147,20 +148,23 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     private fun saveSubs() = SubEntry.save(settings, subs, active?.id ?: -1)
 
     /** Новая ссылка — новая карточка; такая же ссылка уже есть — обновляем её. Первая подписка становится активной. */
-    fun addSubscription(raw: String) {
+    fun addSubscription(input: String) {
+        val crypt = CryptLink.isCrypt(input)   // meows://crypt/… — подписка получается «скрытой»
+        val raw = if (crypt) CryptLink.decrypt(input) ?: run { error = tr("Не получилось") to tr("Зашифрованная ссылка повреждена или не подходит к этому приложению."); return } else input
         val link = LinkNormalizer.normalize(raw)
-        fetch(raw, subs.firstOrNull { it.data.url == link }, silent = false)
+        fetch(raw, subs.firstOrNull { it.data.url == link }, silent = false, hide = crypt)
     }
 
     fun refresh(e: SubEntry, silent: Boolean) = fetch(e.data.url, e, silent)
 
-    private fun fetch(raw: String, existing: SubEntry?, silent: Boolean) {
+    private fun fetch(raw: String, existing: SubEntry?, silent: Boolean, hide: Boolean = false) {
         if (existing?.refreshing == true) return
         existing?.refreshing = true
         scope.launch {
             SubscriptionClient.fetch(raw, AppInfo.VERSION).onSuccess { d ->
                 val e = existing ?: SubEntry((subs.maxOfOrNull { it.id } ?: 0) + 1, d).also { subs.add(it); if (subs.size == 1) activeId = it.id }
                 e.data = d; e.pings.clear()
+                if (hide) e.hidden = true
                 if (e.selected >= d.servers.size) e.selected = 0
                 saveSubs()
                 AppLog.add("SUB", (if (existing == null) "Подписка добавлена" else "Подписка обновлена") + ": серверов ${d.servers.size}")

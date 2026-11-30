@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "app.meows"
-version = "1.6.0"
+version = "1.7.0"
 
 // Сборка вне OneDrive (build.ps1 задаёт MEOWS_WIN_BUILD_DIR)
 System.getenv("MEOWS_WIN_BUILD_DIR")?.let { layout.buildDirectory.set(file(it)) }
@@ -24,6 +24,20 @@ dependencies {
 
 tasks.test { useJUnitPlatform() }
 
+// Закрытый ключ ссылок meows://crypt/… — из локального файла вне репозитория (docs/build.md); нет файла — зашифрованные ссылки не открываются
+val cryptKey = (System.getenv("MEOWS_CRYPT_KEY_FILE") ?: "C:/MeowsTools/meows-crypt.key").let { f -> file(f).takeIf { it.isFile }?.readText()?.trim().orEmpty() }
+val genCryptKey = tasks.register("genCryptKey") {
+    val dir = layout.buildDirectory.dir("generated/crypt")
+    inputs.property("k", cryptKey.hashCode())
+    outputs.dir(dir)
+    doLast {
+        val f = dir.get().asFile.resolve("app/meows/desktop/data/CryptKey.kt")
+        f.parentFile.mkdirs()
+        f.writeText("package app.meows.desktop.data\n\ninternal object CryptKey { const val PRIVATE_PKCS8 = \"$cryptKey\" }\n")
+    }
+}
+sourceSets.main { kotlin.srcDir(genCryptKey) }
+
 compose.desktop {
     application {
         mainClass = "app.meows.desktop.MainKt"
@@ -31,7 +45,7 @@ compose.desktop {
         nativeDistributions {
             appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
             packageName = "Meows"
-            packageVersion = "1.6.0"
+            packageVersion = "1.7.0"
             description = "Meows VPN client"
             vendor = "Meows"
             modules("java.net.http", "jdk.unsupported", "java.naming")

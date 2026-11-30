@@ -164,4 +164,6 @@ internal val enDict8 = mapOf(
     "Порт — целое число от 1024 до 65535." to "A port is a whole number from 1024 to 65535.",
     "Порты SOCKS5 и HTTP должны различаться." to "The SOCKS5 and HTTP ports must differ.",
     "Локальная сеть" to "Local network",
+    "Конфигурация сервера" to "Server configuration",
+    "Зашифрованная ссылка повреждена или не подходит к этому приложению." to "The encrypted link is damaged or not meant for this app.",
 )

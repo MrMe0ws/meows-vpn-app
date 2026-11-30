@@ -12,8 +12,12 @@ android {
         applicationId = "app.meows.vpn"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.12.0"
+        versionCode = 21
+        versionName = "1.13.0"
+
+        // Закрытый ключ ссылок meows://crypt/… — из локального файла вне репозитория (docs/build.md); нет файла — зашифрованные ссылки не открываются
+        val cryptKey = (System.getenv("MEOWS_CRYPT_KEY_FILE") ?: "C:/MeowsTools/meows-crypt.key").let { f -> file(f).takeIf { it.isFile }?.readText()?.trim().orEmpty() }
+        buildConfigField("String", "CRYPT_KEY", "\"$cryptKey\"")
 
         // Универсальная APK: ядро Xray лежит в jniLibs/<abi>/libxkcore.so для каждой архитектуры.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }

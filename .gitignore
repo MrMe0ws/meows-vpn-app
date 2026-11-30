@@ -8,3 +8,7 @@ dist/
 *.iml
 captures/
 docs/play-assets/*.mp4
+
+# закрытый ключ ссылок meows://crypt/… — только локально (см. docs/build.md)
+meows-crypt*
+*.key

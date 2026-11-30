@@ -121,14 +121,16 @@ fun SubscriptionHeader(vm: MeowsViewModel, st: XKStore, expanded: Boolean, onExp
                             text = { Text(tr("Выбрать быстрейший")) }, leadingIcon = { Icon(Icons.Rounded.Bolt, null) },
                             onClick = { menu = false; vm.selectFastest(st) },
                         )
-                        DropdownMenuItem(
-                            text = { Text(tr("Скопировать ссылку")) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
-                            onClick = { menu = false; vm.copy(st.url()); vm.toast = tr("Ссылка скопирована") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(tr("Заменить ссылку")) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                            onClick = { menu = false; onReplace() },
-                        )
+                        if (!st.isHidden()) {   // у скрытой (зашифрованной) подписки ссылку не показываем и не меняем
+                            DropdownMenuItem(
+                                text = { Text(tr("Скопировать ссылку")) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
+                                onClick = { menu = false; vm.copy(st.url()); vm.toast = tr("Ссылка скопирована") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Заменить ссылку")) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                                onClick = { menu = false; onReplace() },
+                            )
+                        }
                         val web = ShopLinks.cabinet(st)
                         if (!web.isNullOrBlank()) DropdownMenuItem(
                             text = { Text(tr("Личный кабинет")) }, leadingIcon = { Icon(Icons.Rounded.OpenInBrowser, null) },

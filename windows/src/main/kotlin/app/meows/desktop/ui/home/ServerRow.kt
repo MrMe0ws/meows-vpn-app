@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,7 +47,7 @@ import app.meows.desktop.ui.Res
 
 /** Строка сервера: флаг, название, протокол, пинг; выбранный подсвечен цветом темы. */
 @Composable
-fun ServerRow(server: Server, selected: Boolean, last: Boolean, ping: Int?, busy: Boolean, onSelect: () -> Unit, onPing: () -> Unit) {
+fun ServerRow(server: Server, selected: Boolean, last: Boolean, ping: Int?, busy: Boolean, onSelect: () -> Unit, onPing: () -> Unit, onConfig: (() -> Unit)? = null) {
     var menuAt by remember { mutableStateOf<IntOffset?>(null) }
     val cs = MaterialTheme.colorScheme
     val bg by animateColorAsState(if (selected) cs.primaryContainer else cs.surfaceContainer, label = "bg")
@@ -63,6 +66,10 @@ fun ServerRow(server: Server, selected: Boolean, last: Boolean, ping: Int?, busy
                     Text(server.subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (selected) cs.onPrimaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant)
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else if (ping != null) PingChip(ping, onContainer = selected)
+                // «›» — JSON-конфигурация сервера; у скрытых (зашифрованных) подписок её нет
+                if (onConfig != null) IconButton(onClick = onConfig, Modifier.size(32.dp).hand()) {
+                    Icon(Icons.Rounded.ChevronRight, tr("Конфигурация сервера"), tint = if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant)
+                }
             }
             if (!last) HorizontalDivider(Modifier.padding(start = 66.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
         }

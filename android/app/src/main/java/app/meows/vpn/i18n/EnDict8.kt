@@ -29,4 +29,6 @@ internal val enDict8 = mapOf(
     "Откроет Meows и добавит эту подписку." to "Opens Meows and adds this subscription.",
     "Кнопку со ссылкой можно поставить на сайт, в бот или кабинет: приложение откроется само и загрузит подписку. Других команд пока нет." to
         "You can put a button with this link on a website, bot or account page: the app opens and loads the subscription. There are no other commands yet.",
+    "Конфигурация сервера" to "Server configuration",
+    "Зашифрованная ссылка повреждена или не подходит к этому приложению." to "The encrypted link is damaged or not meant for this app.",
 )

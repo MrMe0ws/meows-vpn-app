@@ -1,6 +1,7 @@
 package app.meows.desktop.ui
 
 import app.meows.desktop.i18n.tr
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import app.meows.desktop.ui.about.AboutScreen
 import app.meows.desktop.ui.logs.LogsScreen
 import app.meows.desktop.ui.nav.MeowsRail
 import app.meows.desktop.ui.nav.Page
+import app.meows.desktop.ui.nav.pageTransition
 import app.meows.desktop.ui.settings.SettingsScreen
 import app.meows.desktop.ui.stats.StatsScreen
 
@@ -42,14 +44,17 @@ fun MeowsApp(app: AppModel) {
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { pad ->
         Row(Modifier.fillMaxSize().padding(pad)) {
             MeowsRail(page, { page = it }, onAdd = { adding = true }, expanded = app.railExpanded, onToggle = app::toggleRail)
-            when (page) {
-                Page.Home -> HomeScreen(app, onAdd = { adding = true })
-                // Настройки, статистика, «О программе» — во всю ширину: прокрутка работает и над пустыми полями,
-                // а колонку до 760 dp по центру держит сам экран (ui/components/PageWidth.kt).
-                Page.Settings -> SettingsScreen(app) { page = Page.Home }
-                Page.Stats -> StatsScreen(app)
-                Page.Logs -> Centered { LogsScreen() }
-                Page.About -> AboutScreen(app)
+            // Рейка на месте, содержимое сменяется «fade through» (ui/nav/PageTransition.kt)
+            AnimatedContent(page, Modifier.weight(1f).fillMaxSize(), transitionSpec = { pageTransition() }, label = "pages") { p ->
+                when (p) {
+                    Page.Home -> HomeScreen(app, onAdd = { adding = true })
+                    // Настройки, статистика, «О программе» — во всю ширину: прокрутка работает и над пустыми полями,
+                    // а колонку до 760 dp по центру держит сам экран (ui/components/PageWidth.kt).
+                    Page.Settings -> SettingsScreen(app) { page = Page.Home }
+                    Page.Stats -> StatsScreen(app)
+                    Page.Logs -> Centered { LogsScreen() }
+                    Page.About -> AboutScreen(app)
+                }
             }
         }
     }

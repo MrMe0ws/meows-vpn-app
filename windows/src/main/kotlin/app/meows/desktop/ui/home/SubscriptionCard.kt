@@ -72,7 +72,7 @@ fun copyText(text: String) { runCatching { Toolkit.getDefaultToolkit().systemCli
 @Composable
 fun SubscriptionCard(
     sub: SubscriptionData, expanded: Boolean, onExpand: () -> Unit, refreshing: Boolean, pinging: Boolean, pinned: Boolean,
-    onRefresh: () -> Unit, onPing: () -> Unit, onFastest: () -> Unit, onPin: () -> Unit, onDelete: () -> Unit,
+    onRefresh: () -> Unit, onPing: () -> Unit, onFastest: () -> Unit, onPin: () -> Unit, onDelete: () -> Unit, hidden: Boolean = false,
 ) {
     val shape = if (expanded) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp) else RoundedCornerShape(28.dp)
     val chevron by animateFloatAsState(if (expanded) 0f else -90f, label = "chevron")
@@ -112,7 +112,7 @@ fun SubscriptionCard(
                             text = { Text(tr("Выбрать быстрейший")) }, leadingIcon = { Icon(Icons.Rounded.Bolt, null) },
                             onClick = { menu = false; onFastest() },
                         )
-                        DropdownMenuItem(
+                        if (!hidden) DropdownMenuItem(   // у скрытой (зашифрованной) подписки ссылку не показываем
                             text = { Text(tr("Скопировать ссылку")) }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) },
                             onClick = { menu = false; copyText(sub.url) },
                         )

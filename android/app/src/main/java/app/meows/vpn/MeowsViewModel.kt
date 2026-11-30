@@ -121,12 +121,17 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
     val hasSub: Boolean get() { rev; return XKStore.all(getApplication()).any { it.hasSubscription() } }
 
     /** Добавить подписку: такая же ссылка уже есть — обновим её, иначе новая карточка. Первая подписка становится активной. */
-    fun addSubscription(raw: String) {
+    fun addSubscription(input: String) {
+        val crypt = CryptLink.isCrypt(input)   // meows://crypt/… — подписка получается «скрытой»
+        val raw = if (crypt) CryptLink.decrypt(input) ?: run { fetchError(tr("Не получилось"), tr("Зашифрованная ссылка повреждена или не подходит к этому приложению.")); return } else input
         val link = LinkNormalizer.normalize(raw)
         if (!LinkNormalizer.isHttpLink(link)) { fetchError(tr("Не получилось"), tr("Это не похоже на ссылку подписки.")); return }
         val hadActive = st.hasSubscription()
         val s = XKStore.slotFor(getApplication(), link)
-        fetchInto(s, raw, replaced = false) { if (!hadActive) XKStore.activate(getApplication(), s.id()) }
+        fetchInto(s, raw, replaced = false) {
+            if (crypt) s.setHidden(true)
+            if (!hadActive) XKStore.activate(getApplication(), s.id())
+        }
     }
 
     /** «Заменить ссылку» в карточке: новая ссылка записывается в эту же подписку. */
@@ -191,7 +196,7 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
     /** «Вставить из буфера обмена»: добавляет подписку, если в буфере ссылка. */
     fun addFromClipboard() {
         val t = clipboardText()
-        if (t.startsWith("http", true) || t.contains("://add/")) addSubscription(t) else toast = tr("В буфере нет ссылки подписки")
+        if (t.startsWith("http", true) || t.contains("://add/") || CryptLink.isCrypt(t)) addSubscription(t) else toast = tr("В буфере нет ссылки подписки")
     }
 
     // ---------- сервер / пинг ----------

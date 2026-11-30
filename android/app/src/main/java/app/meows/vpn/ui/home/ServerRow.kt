@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -71,7 +73,7 @@ fun ServerRow(
     pinging: Boolean,
     onSelect: () -> Unit,
     onPing: () -> Unit,
-    onConfig: () -> Unit,
+    onConfig: (() -> Unit)?,   // null — у скрытой (зашифрованной) подписки конфигурацию не показываем
 ) {
     val shape = if (last) RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp) else RoundedCornerShape(0.dp)
     val bg by animateColorAsState(
@@ -129,6 +131,10 @@ fun ServerRow(
                         )
                     }
                     if (pinging) LoadingIndicator(Modifier.size(28.dp)) else PingChip(ping, onSelected = selected)
+                    // «›» справа — JSON-конфигурация сервера (то же, что долгое нажатие)
+                    if (onConfig != null) IconButton(onClick = onConfig, Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.ChevronRight, tr("Конфигурация сервера"), tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 if (!last) HorizontalDivider(Modifier.padding(start = 58.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             }
