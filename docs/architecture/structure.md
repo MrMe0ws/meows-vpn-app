@@ -17,8 +17,9 @@ ui/theme/        Theme.kt (MeowsTheme), Palettes.kt
 ui/components/   CatConnectButton.kt, PingChip.kt, Format.kt — общие виджеты и форматирование
 ui/home/         HomeScreen.kt (сборка экрана), HomeToolbar.kt (нижняя панель: настройки и «+»), StatusText.kt,
                  SubscriptionHeader.kt, AccountActions.kt (Кабинет/Продлить/Поддержка), SupportSheet.kt,
-                 ServerRow.kt (свайп влево открывает кнопку «Пинг»), EmptyCard.kt,
-                 AddSubscriptionSheet.kt (ручной ввод), ConfigDialog.kt
+                 ServerRow.kt (свайп влево открывает кнопку «Пинг», стрелка «›» справа — JSON), EmptyCard.kt,
+                 AddSubscriptionSheet.kt (ручной ввод), ConfigDialog.kt (JSON сервера — лист на ~88% высоты)
+(корень пакета)  CryptLink.kt — расшифровка `meows://crypt/…` (закрытый ключ — `BuildConfig.CRYPT_KEY`, не в git; см. docs/features/subscription.md)
 ui/settings/     SettingsScreen.kt (роутер страниц, enum SettingsPage), SettingsHome.kt (список разделов),
                  SettingsComponents.kt (SettingsGroup, SwitchRow, ValueRow, PickRow, ChoiceDialog, каркас страницы)
 ui/settings/pages/  AppearancePage, RoutingPage, SubscriptionPage, ConnectionPage, PingPage,

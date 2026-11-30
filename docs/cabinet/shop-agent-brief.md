@@ -59,7 +59,7 @@ Windows:
 
 ### 3. Deep link — `web/cabinet/src/features/connections/useConnectionGuide.ts`
 В функции `subscriptionPayloadForScheme` есть список `rawUrlPrefixes` (`happ://add/`, `incy://add/`, …) — приложения, которым ссылка подписки подставляется **как есть**. Добавь `'meows://add/'`. Иначе ссылка будет `encodeURIComponent`-кодирована (приложение это переживёт, но единообразие и совместимость с `intent://` лучше сырой).
-- `encryptKeyForApp()` для `meows://` должен возвращать `''` — шифрования нет; так и есть, менять не надо. Проверь только режим «шифрование deep link включено» (описан в `documentation/cabinet/connections-page.md`): Meows должен вести себя как RabbitHole/FlClashX — подключаться по обычной ссылке и **не пропадать** из списка.
+- `encryptKeyForApp()` для `meows://` по-прежнему возвращает `''`: **шифрование Happ/INCY к Meows не относится** — у Meows своя схема `meows://crypt/…` (скрытая подписка, без ссылки и JSON серверов в приложении). Как её выдавать — `docs/cabinet/crypt-link.md` (открытый ключ `crypt-public.pem`, пример `crypt-link.mjs`); подключать её к режиму «шифрование deep link» кабинета нужно отдельно. Проверь только режим «шифрование deep link включено» (описан в `documentation/cabinet/connections-page.md`): Meows должен вести себя как RabbitHole/FlClashX — подключаться по обычной ссылке и **не пропадать** из списка.
 
 ### 4. Документация и сборка (по правилам репозитория)
 - Обнови `documentation/cabinet/connections-page.md` (раздел про приложения/порядок) и `CHANGELOG.md` — как делали предыдущие правки кабинета.

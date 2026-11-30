@@ -43,7 +43,8 @@ ui/logs/               LogsScreen (фильтры Всё/VPN/Ядро/Подпи
 log/                   AppLog — журнал в памяти (~1500 строк), вывод ядра идёт с тегом CORE; ссылку подписки не пишем
 ui/theme/TitleBarTint  цвет заголовка окна (DWM, Windows 11) = цвет рейки + 18% основного цвета темы; system/TitleBar.kt
 ui/home/               HomeScreen (две панели), ServersPane (центр), ConnectPane (справа), ModePicker, ModeInfoDialog, ConnectButton, StatusText,
-                       SubscriptionCard (обновить · пинг · ⋮), ServerRow(+FlagBadge, PingChip), AddDialog
+                       SubscriptionCard (обновить · пинг · ⋮), ServerRow(+FlagBadge, PingChip; стрелка «›» → ConfigDialog с JSON сервера), AddDialog
+data/CryptLink.kt         расшифровка `meows://crypt/…` («скрытая» подписка: `SubEntry.hidden`, без ссылки и JSON); ключ — генерируемый `CryptKey.kt` из `C:\MeowsTools\meows-crypt.key`, не в git
 ui/settings/           SettingsScreen, SystemGroup, UpdatesGroup
 ui/theme/              MeowsTheme, Palettes (те же 8 палитр и порядок, что на Android)
 ```
