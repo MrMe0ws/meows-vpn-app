@@ -66,4 +66,6 @@ internal val enDict5 = mapOf(
     "Щит" to "Shield",
     "Глаза" to "Eyes",
     "Ссылку подписки можно взять в боте или личном кабинете. Серверы появятся автоматически." to "You can get the subscription link in the bot or your account. Servers will appear automatically.",
+    "Связаться с разработчиком" to "Contact the developer",
+    "Вопросы по приложению, ошибки, идеи — пишите напрямую." to "Questions, bugs, ideas — write directly.",
 )

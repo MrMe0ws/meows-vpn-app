@@ -6,6 +6,9 @@ object AppLinks {
     const val GITHUB_REPO = "meows-vpn-app"
 
     const val GITHUB_URL = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO"
+    /** Связь с разработчиком (Telegram). */
+    const val DEVELOPER_TG = "https://t.me/MrMeows"
+
     const val RELEASES_URL = "$GITHUB_URL/releases"
 
     /** Репозиторий общий для платформ (android/, позже ios/), поэтому ищем среди последних релизов только Android-теги. */

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import app.meows.vpn.shop.ShopLinks
 import app.meows.vpn.ui.settings.SettingsGroup
 import app.meows.vpn.ui.settings.SettingsPageScaffold
 import app.meows.vpn.ui.settings.ValueRow
+import app.meows.vpn.update.AppLinks
 
 /** Версия, ядро, устройство, HWID, ссылки на кабинет и поддержку (то же, что на странице «О программе» в Windows). */
 @Composable
@@ -40,6 +42,9 @@ fun AboutPage(vm: MeowsViewModel, onBack: () -> Unit, openUrlSchemes: () -> Unit
         SettingsGroup {
             ShopLinks.support(vm.st)?.let { u -> ValueRow(Icons.Rounded.SupportAgent, tr("Поддержка"), summary = u.removePrefix("https://"), onClick = { open(u) }) }
             ShopLinks.cabinet(vm.st)?.let { u -> ValueRow(Icons.Rounded.AccountCircle, tr("Личный кабинет"), summary = u.removePrefix("https://"), onClick = { open(u) }) }
+        }
+        SettingsGroup(footer = tr("Вопросы по приложению, ошибки, идеи — пишите напрямую.")) {
+            ValueRow(Icons.Rounded.Send, tr("Связаться с разработчиком"), summary = "t.me/MrMeows", onClick = { open(AppLinks.DEVELOPER_TG) })
         }
         SettingsGroup {   // для тех, кто делает свой магазин: обычному пользователю не нужно, поэтому не на главной
             ValueRow(Icons.Rounded.Link, tr("Для разработчиков"), summary = tr("Схемы URL-адресов"), onClick = openUrlSchemes)
