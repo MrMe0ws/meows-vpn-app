@@ -9,13 +9,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
-import app.meows.desktop.ui.components.Switch
-import app.meows.desktop.ui.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import app.meows.desktop.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -52,19 +53,13 @@ fun ModePicker(mode: VpnMode, allVpn: Boolean, enabled: Boolean, onPick: (VpnMod
                 }
             }
             DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.width(340.dp)) {
+                ModeMenuLabel(tr("Что пускать через VPN"))
                 VpnMode.entries.forEach { m ->
-                    DropdownMenuItem(
-                        text = { Column { Text(m.title, style = MaterialTheme.typography.titleSmall); Text(m.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                        trailingIcon = { if (m == mode) Icon(Icons.Rounded.Check, tr("Выбран"), tint = MaterialTheme.colorScheme.primary) },
-                        onClick = { open = false; onPick(m) },
-                    )
+                    ModeMenuItem(m.icon, m.title, m.hint, selected = m == mode) { open = false; onPick(m) }
                 }
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(tr("Весь трафик через VPN"), style = MaterialTheme.typography.titleSmall) },
-                    trailingIcon = { Switch(allVpn, null) },
-                    onClick = { onAllVpn(!allVpn) },
-                )
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                ModeMenuLabel(tr("Маршрутизация"))
+                SwitchMenuItem(Icons.Rounded.Route, tr("Весь трафик через VPN"), tr("Мимо правил подписки"), allVpn, onAllVpn)
             }
         }
         Spacer(Modifier.width(4.dp))
@@ -72,3 +67,5 @@ fun ModePicker(mode: VpnMode, allVpn: Boolean, enabled: Boolean, onPick: (VpnMod
     }
     if (info) ModeInfoDialog { info = false }
 }
+
+private val VpnMode.icon: ImageVector get() = when (this) { VpnMode.Tun -> Icons.Rounded.Computer; VpnMode.Proxy -> Icons.Rounded.Language }

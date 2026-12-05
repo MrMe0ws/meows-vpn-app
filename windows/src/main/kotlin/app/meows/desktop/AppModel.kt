@@ -90,6 +90,7 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     var themeMode by mutableIntStateOf(settings.int("theme", 0))       // 0 авто, 1 светлая, 2 тёмная
     var palette by mutableIntStateOf(settings.int("palette", 0))
     var amoled by mutableStateOf(settings.bool("amoled", false))
+    var tintedBg by mutableStateOf(settings.bool("tintedBg", false))   // тёмная: фон в цвет палитры (старый вид), по умолчанию нейтральный
     var ruDirect by mutableStateOf(settings.bool("ruDirect", false))
     var allVpn by mutableStateOf(settings.bool("allVpn", false))          // весь трафик через VPN, кроме торрентов и локальной сети
     var profilesRev by mutableIntStateOf(0)                                // растёт при любой правке профилей маршрутизации: экраны профилей перерисовываются
@@ -367,6 +368,7 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
     fun setTheme(m: Int) { themeMode = m; settings.set("theme", m) }
     fun choosePalette(p: Int) { palette = p; settings.set("palette", p) }
     fun chooseAmoled(v: Boolean) { amoled = v; settings.set("amoled", v) }
+    fun chooseTintedBg(v: Boolean) { tintedBg = v; settings.set("tintedBg", v) }
     fun chooseLang(v: Int) = Lang.set(settings, v)
     fun chooseAllVpn(v: Boolean) { allVpn = v; settings.set("allVpn", v); if (state != ConnState.Idle) reconnect() }
     fun chooseRuDirect(v: Boolean) { ruDirect = v; settings.set("ruDirect", v); if (state != ConnState.Idle) reconnect() }

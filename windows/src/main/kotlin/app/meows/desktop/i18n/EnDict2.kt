@@ -51,7 +51,6 @@ internal val enDict2 = mapOf(
     "Каждые 3 часа" to "Every 3 hours",
     "Каждые 6 часов" to "Every 6 hours",
     "Каждый час" to "Every hour",
-    "Как на телефоне: весь интернет компьютера. Нужны права администратора" to "Like on a phone: all of the computer's internet. Needs administrator rights",
     "Какой режим выбрать?" to "Which mode to choose?",
     "Категории" to "Categories",
     "Конфигурация" to "Configuration",

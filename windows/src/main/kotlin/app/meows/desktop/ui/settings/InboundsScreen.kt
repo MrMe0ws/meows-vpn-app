@@ -36,14 +36,14 @@ import app.meows.desktop.vpn.PortCheck
 /** «Локальный прокси (Inbounds)»: порты SOCKS5 и HTTP на 127.0.0.1 для режима «Системный прокси». */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InboundsScreen(app: AppModel, onBack: () -> Unit) {
+fun InboundsScreen(app: AppModel, onBack: (() -> Unit)?) {
     val ib = app.inbounds
     var socks by remember { mutableStateOf(ib.socks.toString()) }
     var http by remember { mutableStateOf(ib.http.toString()) }
     var error by remember { mutableStateOf<String?>(null) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { TopAppBar(modifier = Modifier.pageWidth(), title = { Text(tr("Локальный прокси (Inbounds)")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },
+        topBar = { SettingsTopBar(tr("Локальный прокси (Inbounds)"), onBack) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).pageWidth()) {
             Group(

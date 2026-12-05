@@ -32,14 +32,18 @@ private fun ColorScheme.amoled() = copy(
     surfaceContainerHigh = Color(0xFF1A1A1A), surfaceContainerHighest = Color(0xFF222222),
 )
 
-/** Material 3: цвета из палитры (seed → схема), режим авто/светлая/тёмная, чёрный фон для тёмной. */
+/**
+ * Material 3: цвета из палитры (seed → схема), режим авто/светлая/тёмная, чёрный фон для тёмной.
+ * Тёмная по умолчанию — нейтральный фон и цветные акценты ([neutralDark]); [tintedBg] — старый фон в цвет палитры.
+ */
 @Composable
-fun MeowsTheme(themeMode: Int, palette: Int, amoled: Boolean, content: @Composable () -> Unit) {
+fun MeowsTheme(themeMode: Int, palette: Int, amoled: Boolean, tintedBg: Boolean, content: @Composable () -> Unit) {
     val dark = when (themeMode) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
     val i = palette.coerceIn(0, Palettes.seeds.lastIndex)
     var scheme = rememberDynamicColorScheme(seedColor = Palettes.seeds[i], isDark = dark, style = Palettes.styles[i])
     scheme = when {
         !dark -> scheme.separateLayers(false)
+        !tintedBg -> scheme.neutralDark(Palettes.seeds[i])
         i == INDIGO_PALETTE -> scheme.indigoDark()
         else -> scheme.tintedDark(Palettes.seeds[i], Palettes.darkTint[i])
     }

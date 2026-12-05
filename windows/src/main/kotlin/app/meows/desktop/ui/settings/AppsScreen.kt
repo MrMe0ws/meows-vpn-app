@@ -38,12 +38,12 @@ import app.meows.desktop.vpn.VpnMode
 /** «Прокси для приложений»: какие программы идут мимо VPN или только через него. Работает в режиме «Все программы». */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppsScreen(app: AppModel, onBack: () -> Unit) {
+fun AppsScreen(app: AppModel, onBack: (() -> Unit)?) {
     val net = app.net
     var picking by remember { mutableStateOf(false) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { TopAppBar(modifier = Modifier.pageWidth(), title = { Text(tr("Прокси для приложений")) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад")) } }) },
+        topBar = { SettingsTopBar(tr("Прокси для приложений"), onBack) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).pageWidth()) {
             Group(

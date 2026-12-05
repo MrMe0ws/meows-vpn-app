@@ -55,7 +55,7 @@ fun TrayMenuWindow(app: AppModel, anchor: Point?, onHide: () -> Unit) {
             window.addWindowFocusListener(l); window.toFront(); window.requestFocus()
             onDispose { window.removeWindowFocusListener(l) }
         }
-        MeowsTheme(app.themeMode, app.palette, app.amoled) {
+        MeowsTheme(app.themeMode, app.palette, app.amoled, app.tintedBg) {
             val cs = MaterialTheme.colorScheme
             Surface(Modifier.fillMaxSize().padding(4.dp), shape = RoundedCornerShape(16.dp), color = cs.surfaceContainer, border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 8.dp) {
                 Column(Modifier.padding(vertical = 8.dp)) {

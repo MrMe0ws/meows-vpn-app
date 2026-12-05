@@ -69,7 +69,7 @@ fun main(args: Array<String>) {
         ) {
             window.minimumSize = java.awt.Dimension(900, 600)
             LaunchedEffect(app.showTick) { if (app.showTick > 0) { window.toFront(); window.requestFocus() } }
-            MeowsTheme(app.themeMode, app.palette, app.amoled) {
+            MeowsTheme(app.themeMode, app.palette, app.amoled, app.tintedBg) {
                 TitleBarTint(window, app.windowVisible)
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) { MeowsApp(app) }
             }

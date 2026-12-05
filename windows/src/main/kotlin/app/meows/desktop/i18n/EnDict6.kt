@@ -6,7 +6,6 @@ internal val enDict6 = mapOf(
     "ТБ" to "TB",
     "Таймаут" to "Timeout",
     "Тема" to "Theme",
-    "Только браузеры и программы с поддержкой прокси. Без администратора" to "Only browsers and programs that support a proxy. No administrator needed",
     "Только скопировать отчёт" to "Just copy the report",
     "Трафик" to "Traffic",
     "Трафик закончился" to "Traffic used up",
