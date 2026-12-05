@@ -57,6 +57,8 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
     /** По умолчанию — цвета из обоев (канон Material You, Android 12+); пока пользователь не выбрал палитру сам. */
     var dynamicColors by mutableStateOf(st.flag("dynamic", false))
     var amoled by mutableStateOf(st.flag("amoled", false))
+    /** Тёмная тема: фон в цвет палитры (старый вид). По умолчанию выкл. — тёмный нейтральный фон, цвет только в акцентах. */
+    var tintedBg by mutableStateOf(st.flag("tintedBg", false))
 
     private var autoPingDone = false
 
@@ -335,6 +337,7 @@ class MeowsViewModel(app: Application) : AndroidViewModel(app), XKVpnService.Lis
     fun choosePalette(p: Int) { palette = p; dynamicColors = false; st.prefs().edit().putInt("palette", p).putBoolean("dynamic", false).apply() }
     fun setDynamic(on: Boolean) { dynamicColors = on; st.prefs().edit().putBoolean("dynamic", on).apply() }
     fun chooseAmoled(on: Boolean) { amoled = on; st.prefs().edit().putBoolean("amoled", on).apply() }
+    fun chooseTintedBg(on: Boolean) { tintedBg = on; st.prefs().edit().putBoolean("tintedBg", on).apply() }
 
     fun setSwitchMode(m: Int) { SwitchFilter.setMode(st.prefs(), m); bump() }
     fun toggleSwitchTarget(title: String) { SwitchFilter.toggle(st.prefs(), st.servers(), title); bump() }

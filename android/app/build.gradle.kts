@@ -12,8 +12,8 @@ android {
         applicationId = "app.meows.vpn"
         minSdk = 24
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.13.1"
+        versionCode = 23
+        versionName = "1.14.0"
 
         // Закрытый ключ ссылок meows://crypt/… — из локального файла вне репозитория (docs/build.md); нет файла — зашифрованные ссылки не открываются
         val cryptKey = (System.getenv("MEOWS_CRYPT_KEY_FILE") ?: "C:/MeowsTools/meows-crypt.key").let { f -> file(f).takeIf { it.isFile }?.readText()?.trim().orEmpty() }

@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
 
         Lang.init(this)
         setContent {
-            MeowsTheme(vm.themeMode, vm.palette, vm.dynamicColors, vm.amoled) {
+            MeowsTheme(vm.themeMode, vm.palette, vm.dynamicColors, vm.amoled, vm.tintedBg) {
                 MeowsApp(vm, onToggle = ::toggle, onScanQr = ::scanQr)
             }
         }

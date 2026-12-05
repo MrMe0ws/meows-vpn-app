@@ -59,6 +59,7 @@ fun MeowsTheme(
     palette: Int,
     dynamic: Boolean,     // цвета из обоев (Android 12+)
     amoled: Boolean,
+    tintedBg: Boolean,    // тёмная: фон в цвет палитры (старый вид); по умолчанию нейтральный фон — neutralDark
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
@@ -71,6 +72,7 @@ fun MeowsTheme(
     val useDynamic = dynamic && Build.VERSION.SDK_INT >= 31
     scheme = when {
         !dark || useDynamic -> scheme.separateLayers(dark)
+        !tintedBg -> scheme.neutralDark(Palettes.seeds[idx])
         idx == INDIGO_PALETTE -> scheme.indigoDark()
         else -> scheme.tintedDark(Palettes.seeds[idx], Palettes.darkTint[idx])
     }

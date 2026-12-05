@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,7 +42,7 @@ import app.meows.vpn.ui.settings.SwitchRow
 import app.meows.vpn.ui.theme.Palettes
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
-/** Тема (авто/светлая/тёмная), цвет (из обоев или палитра), AMOLED. */
+/** Тема (авто/светлая/тёмная), цвет (из обоев или палитра), для тёмной — фон в цвет палитры и AMOLED. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AppearancePage(vm: MeowsViewModel, onBack: () -> Unit, openAppIcon: () -> Unit) {
@@ -74,8 +75,14 @@ fun AppearancePage(vm: MeowsViewModel, onBack: () -> Unit, openAppIcon: () -> Un
                 )
             }
         }
-        SettingsGroup {
-            SwitchRow(Icons.Rounded.Lock, tr("Чёрный фон (AMOLED)"), vm.amoled, tr("Для тёмной темы: экономит заряд на OLED-экранах")) { vm.chooseAmoled(it) }
+        SettingsGroup(tr("Тёмная тема")) {
+            val dyn = vm.dynamicColors && Build.VERSION.SDK_INT >= 31
+            SwitchRow(
+                Icons.Rounded.FormatColorFill, tr("Фон в цвет палитры"), vm.tintedBg,
+                if (dyn) tr("Не действует для цветов из обоев") else tr("Выключено — тёмный нейтральный фон, цвет палитры только у кнопок и акцентов"),
+                enabled = !dyn,
+            ) { vm.chooseTintedBg(it) }
+            SwitchRow(Icons.Rounded.Lock, tr("Чёрный фон (AMOLED)"), vm.amoled, tr("Экономит заряд на OLED-экранах")) { vm.chooseAmoled(it) }
         }
         SettingsGroup {
             ValueRow(Icons.Rounded.AppShortcut, tr("Иконка приложения"), summary = tr(AppIcon.current(LocalContext.current).title), onClick = openAppIcon)
