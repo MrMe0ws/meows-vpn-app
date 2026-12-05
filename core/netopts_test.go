@@ -179,7 +179,7 @@ func TestWinTunSettings(t *testing.T) {
 		t.Fatalf("v6 with IPv6 disabled must fall back to v4: %v", m)
 	}
 	ks := winTunSettings(xkOpts{KillSwitch: true}, false)
-	if str(ks, "autoSystemWfpBlockLeak") != `["dns","misconfigtun","allexceptlan"]` {
+	if str(ks, "autoSystemWfpBlockLeak") != `["dns","misconfigtun"]` { // блок вне туннеля — у стража, не у Xray
 		t.Fatalf("killSwitch: %v", ks)
 	}
 }

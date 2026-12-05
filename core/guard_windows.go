@@ -116,10 +116,16 @@ func (g *guard) addBase() error {
 }
 
 // addTun разрешает всё через интерфейс с данным LUID (локальный интерфейс и следующий/входной — оба TUN, как в Xray).
+// Второе разрешение — для повторной проверки (reauthorization) открытых соединений: Windows перепроверяет их,
+// когда меняются фильтры WFP (брандмауэр перестраивает свои при каждой смене сети — Teredo, Wi-Fi…), и если
+// проверку запускает входящий пакет, следующий интерфейс неизвестен — первое разрешение не совпадает, «блок всего»
+// молча убивает соединение (без RST; см. docs/features/net-options.md). Для перепроверки хватает локального интерфейса.
 func (g *guard) addTun(luid uint64) ([]uint64, error) {
 	l := new(uint64)
 	*l = luid
 	g.pin.Pin(l)
+	onTun := func(f *windows.GUID) condition { return eq(f, fwpUint64, uintptr(unsafe.Pointer(l))) }
+	reauth := condition{field: condFlags, match: matchFlagsAllSet, val: value{typ: fwpUint32, v: condFlagIsReauth}}
 	var ids []uint64
 	err := wfpTxn(g.h, func() error {
 		for _, ly := range guardLayers {
@@ -127,12 +133,16 @@ func (g *guard) addTun(luid uint64) ([]uint64, error) {
 			if ly.recv {
 				via = &condArrivalIf
 			}
-			id, err := wfpAddFilter(g.h, &g.sub, ly.key, "Meows guard: permit TUN", actionPermit, wPermit,
-				[]condition{eq(&condLocalIf, fwpUint64, uintptr(unsafe.Pointer(l))), eq(via, fwpUint64, uintptr(unsafe.Pointer(l)))})
-			if err != nil {
-				return err
+			for name, conds := range map[string][]condition{
+				"Meows guard: permit TUN":         {onTun(&condLocalIf), onTun(via)},
+				"Meows guard: permit TUN reauth": {onTun(&condLocalIf), reauth},
+			} {
+				id, err := wfpAddFilter(g.h, &g.sub, ly.key, name, actionPermit, wPermit, conds)
+				if err != nil {
+					return err
+				}
+				ids = append(ids, id)
 			}
-			ids = append(ids, id)
 		}
 		return nil
 	})

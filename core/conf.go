@@ -176,9 +176,9 @@ func winTunSettings(o xkOpts, noV6 bool) map[string]any {
 	} else {
 		leak = append(leak, "misconfigtun") // IPv6 мимо туннеля запрещён: утечки по IPv6 нет
 	}
-	if o.KillSwitch {
-		leak = append(leak, "allexceptlan") // всё вне туннеля блокируется, кроме локальной сети (DNS внутри «allexceptlan»)
-	}
+	// killSwitch сюда НЕ добавляет «allexceptlan»: блок вне туннеля держит страж (guard_windows.go), без него приложение
+	// не подключается. Фильтр Xray разрешает TUN только при известном следующем интерфейсе и на повторной проверке
+	// соединений (после каждой смены сети) молча рвал открытые соединения в TUN — см. docs/features/net-options.md.
 	return map[string]any{
 		"name":                   "MeowsTun",
 		"desc":                   "Meows",

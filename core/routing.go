@@ -14,7 +14,7 @@ type xkOpts struct {
 	AppsMode string   `json:"appsMode"` // "bypass" (по умолчанию: apps идут мимо VPN) | "only" (через VPN идут только apps)
 	IpPref   string   `json:"ipPref"`   // "v4" (по умолчанию) | "v6" | "auto" — см. netopts.go
 	Fragment bool     `json:"fragment"` // фрагментация TLS ClientHello к серверу VPN (см. netopts.go)
-	KillSwitch bool   `json:"killSwitch"` // Windows TUN: блокировать всё, кроме локальной сети, вне туннеля (см. conf.go)
+	KillSwitch bool   `json:"killSwitch"` // Windows TUN: блок вне туннеля держит страж (guard_windows.go); в конфиг Xray не попадает (см. conf.go)
 	AllVpn   bool     `json:"allVpn"` // всё через VPN, кроме торрентов и локальной сети (см. allvpn.go)
 	Profile  string   `json:"profile"` // выбранный профиль маршрутизации (JSON формата Happ, см. profile.go); пусто — правила подписки
 	Traffic  bool     `json:"traffic"` // Android: журнал доступа Xray в stdout для вкладки «Трафик» (withAccessLog, conf.go)

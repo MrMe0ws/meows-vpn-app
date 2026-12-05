@@ -36,6 +36,7 @@ const (
 	matchEqual         = 0
 	matchFlagsAllSet   = 6
 	condFlagIsLoopback = 1
+	condFlagIsReauth   = 4 // FWP_CONDITION_FLAG_IS_REAUTHORIZE: повторная проверка уже открытого соединения
 	actionBlock        = 0x1001
 	actionPermit       = 0x1002
 )
