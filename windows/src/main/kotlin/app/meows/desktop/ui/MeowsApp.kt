@@ -2,11 +2,9 @@ package app.meows.desktop.ui
 
 import app.meows.desktop.i18n.tr
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -19,9 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.meows.desktop.AppModel
 import app.meows.desktop.ui.home.AddDialog
 import app.meows.desktop.ui.home.HomeScreen
@@ -48,11 +44,10 @@ fun MeowsApp(app: AppModel) {
             AnimatedContent(page, Modifier.weight(1f).fillMaxSize(), transitionSpec = { pageTransition() }, label = "pages") { p ->
                 when (p) {
                     Page.Home -> HomeScreen(app, onAdd = { adding = true })
-                    // Настройки, статистика, «О программе» — во всю ширину: прокрутка работает и над пустыми полями,
-                    // а колонку до 760 dp по центру держит сам экран (ui/components/PageWidth.kt).
+                    // Все разделы растягиваются вместе с окном (ui/components/PageWidth.kt), отступ от краёв задаёт сам экран.
                     Page.Settings -> SettingsScreen(app) { page = Page.Home }
                     Page.Stats -> StatsScreen(app)
-                    Page.Logs -> Centered { LogsScreen() }
+                    Page.Logs -> LogsScreen()
                     Page.About -> AboutScreen(app)
                 }
             }
@@ -69,8 +64,3 @@ fun MeowsApp(app: AppModel) {
     }
 }
 
-/** «Логи»: колонка до 760 dp по центру (список прокручивается внутри своей карточки). Страницы с прокруткой — `Modifier.pageWidth()`. */
-@Composable
-private fun Centered(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.widthIn(max = 760.dp).fillMaxSize()) { content() } }
-}

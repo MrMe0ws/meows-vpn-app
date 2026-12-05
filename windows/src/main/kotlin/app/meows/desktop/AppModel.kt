@@ -16,7 +16,9 @@ import app.meows.desktop.data.LinkNormalizer
 import app.meows.desktop.data.SettingsStore
 import app.meows.desktop.data.SubEntry
 import app.meows.desktop.data.SwitchFilter
-import app.meows.desktop.data.SubscriptionClient
+import app.meows.desktop.data.SubAutoRefresh
+import app.meows.desktop.data.SubscriptionLoader
+import kotlinx.coroutines.CancellationException
 import app.meows.desktop.data.SubscriptionData
 import app.meows.desktop.log.AppLog
 import app.meows.desktop.geo.GeoUpdater
@@ -114,6 +116,7 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
         AppLog.add("APP", "Meows ${AppInfo.VERSION} · Windows ${System.getProperty("os.version")} · администратор: ${if (Elevation.isAdmin()) "да" else "нет"} · режим: ${mode.title}")
         proxy.restore()   // прошлый запуск мог закончиться аварийно с включённым прокси
         subs.forEach { if (System.currentTimeMillis() - it.data.updated > 60_000) refresh(it, silent = true) }
+        SubAutoRefresh(scope, { subs.toList() }) { refresh(it, silent = true) }.start()   // дальше — по интервалу панели, пока приложение открыто
         updates.checkOnLaunch()
         if ((autoConnect || connectOnStart) && sub != null) connect()
         scope.launch { delay(8_000); while (true) { checkReminders(); delay(6 * 3_600_000L) } }
@@ -157,11 +160,12 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
 
     fun refresh(e: SubEntry, silent: Boolean) = fetch(e.data.url, e, silent)
 
+    /** Флаг [SubEntry.refreshing] снимается в `finally`: любой сбой внутри (а не только ошибка сети) больше не оставляет кружок крутиться до перезапуска. */
     private fun fetch(raw: String, existing: SubEntry?, silent: Boolean, hide: Boolean = false) {
         if (existing?.refreshing == true) return
         existing?.refreshing = true
-        scope.launch {
-            SubscriptionClient.fetch(raw, AppInfo.VERSION).onSuccess { d ->
+        scope.launch { try {
+            SubscriptionLoader.load(raw, AppInfo.VERSION).onSuccess { d ->
                 val e = existing ?: SubEntry((subs.maxOfOrNull { it.id } ?: 0) + 1, d).also { subs.add(it); if (subs.size == 1) activeId = it.id }
                 e.data = d; e.pings.clear()
                 if (hide) e.hidden = true
@@ -176,8 +180,11 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
                 AppLog.add("SUB", "Ошибка: ${it.message}" + if (it.message?.startsWith("Это не похоже") == true) " (получено: ${LinkNormalizer.head(raw)})" else "")
                 if (!silent) error = (if (existing == null) tr("Не получилось") else tr("Не удалось обновить")) to (it.message ?: tr("Ошибка"))
             }
-            existing?.refreshing = false
-        }
+        } catch (t: Throwable) {
+            if (t is CancellationException) throw t
+            AppLog.add("SUB", "Сбой при обработке подписки: ${t.javaClass.simpleName}: ${t.message}")
+            if (!silent) error = tr("Не удалось обновить") to (t.message ?: tr("Ошибка"))
+        } finally { existing?.refreshing = false } }
     }
 
     fun deleteSubscription(e: SubEntry) {

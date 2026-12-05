@@ -39,4 +39,5 @@ internal val enDict7 = mapOf(
     "Версия %s скачана. Приложение перезапустится." to "Version %s downloaded. The app will restart.",
     "Сервер ответил %d" to "Server responded %d",
     "Meows — быстрый и удобный VPN. Скачать приложение для Android: %s" to "Meows — a fast, easy VPN. Get the Android app: %s",
+    "Сервер подписки не ответил за минуту. Проверьте интернет и попробуйте ещё раз." to "The subscription server didn't respond within a minute. Check your connection and try again.",
 )
