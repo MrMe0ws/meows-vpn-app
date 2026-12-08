@@ -175,7 +175,8 @@ class AppModel(startHidden: Boolean = false, connectOnStart: Boolean = false) {
                 AppLog.add("SUB", (if (existing == null) "Подписка добавлена" else "Подписка обновлена") + ": серверов ${d.servers.size}")
                 if (!silent) toast = if (existing == null) tr("Подписка добавлена") else tr("Подписка обновлена")
                 checkReminders()
-                if (e.id == active?.id) runCatching { GeoUpdater.sync(settings, GeoUpdater.wanted(settings, routingHeader)) }   // гео-файлы следуют ссылкам профиля или панели
+                // гео-файлы следуют ссылкам профиля или панели; качаются отдельно — медленная загрузка не держит кружок обновления
+                if (e.id == active?.id) { val pins = GeoUpdater.wanted(settings, routingHeader); scope.launch { runCatching { GeoUpdater.sync(settings, pins) } } }
                 if (state == ConnState.Connected && existing != null && existing.id == active?.id && !silent && raw != existing.data.url) reconnect()
             }.onFailure {
                 AppLog.add("SUB", "Ошибка: ${it.message}" + if (it.message?.startsWith("Это не похоже") == true) " (получено: ${LinkNormalizer.head(raw)})" else "")
